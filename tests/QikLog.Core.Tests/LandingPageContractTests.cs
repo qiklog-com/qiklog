@@ -84,6 +84,34 @@ public sealed class LandingPageContractTests
     }
 
     [Fact]
+    public void Given_the_tape_deck_When_there_is_no_link_yet_Then_it_is_labeled_an_example_and_can_be_paused()
+    {
+        // Given: the deck plays sample lines before the visitor has a link
+        var hero = ReadRepoFile("www/src/components/LinkHero.astro");
+        var transport = ReadRepoFile("www/src/components/TapeTransport.astro");
+        var deck = ReadRepoFile("www/src/lib/tape-deck.ts");
+
+        // Then: sample lines are never presented as live, and the first one matches the code sample
+        transport.ShouldContain("data-state>Example</span>");
+        deck.ShouldContain("setState('Live', 'live')");
+        deck.ShouldContain("level: 'info', text: 'it broke'");
+
+        // Then: the counter only counts lines the tail reports once there is a link
+        hero.ShouldContain("deck?.live();");
+        hero.ShouldContain("deck?.land();");
+
+        // Then: visitors can stop the motion, and it never starts for those who asked for none
+        transport.ShouldContain("Pause the example");
+        deck.ShouldContain("prefers-reduced-motion: reduce");
+
+        foreach (var file in new[] { transport, deck })
+        {
+            file.ShouldNotContain("\u2014");
+            file.ShouldNotContain("\u2013");
+        }
+    }
+
+    [Fact]
     public void Given_the_marketing_host_When_configured_Then_log_link_paths_are_proxied_to_the_api()
     {
         // Given: qiklog.com is a static site, and a log link lives at qiklog.com/l/{id}
