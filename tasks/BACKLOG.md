@@ -91,6 +91,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Uptime check and an error alert that reaches Jamey
 - [ ] P1 Postgres backup, with one restore tried for real
 - [x] P2 Fix the flaky timing tests (PlaygroundBehaviorTests, HomeKeyLeakTests)
+- [ ] P2 Fix a third timing test: the 429 case in SerilogSinkIngestTests failed once on a busy Mac. Likely cause: the rate limit resets on the clock minute, so a slow run can cross into a fresh window
 - [ ] P2 Point make smoke at app.qiklog.com and api.qiklog.com by default
 - [ ] P3 Mask strings that look like API keys before they are stored
 
