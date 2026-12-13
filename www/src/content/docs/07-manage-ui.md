@@ -8,7 +8,7 @@ The dashboard includes a **Manage** console for sources and API keys.
 
 ## Open Manage
 
-**Local:** [http://localhost:5081/manage](http://localhost:5081/manage)
+Sign in and go to [app.qiklog.com/manage](https://app.qiklog.com/manage).
 
 ![Manage sources and API keys](/docs/screenshots/manage.png)
 
@@ -16,7 +16,7 @@ From the home page, use **Manage sources & keys**, or the **Manage** link in the
 
 ## Sign in
 
-When sign-in is enabled, **Manage** and **Billing** require it. Opening either page
+**Manage** and **Billing** require sign-in. Opening either page
 without a session sends you to the sign-in page first, then back.
 
 Each organization gets its own workspace on first sign-in. Your sources, keys, and logs
@@ -25,8 +25,6 @@ a line, and your first source appears.
 
 If Manage shows *Could not load sources and API keys*, your session has expired. Sign
 out, sign in again, then click **Refresh**.
-
-In the local demo stack (sign-in off), Manage opens without a session.
 
 ## Sources tab
 
@@ -45,14 +43,9 @@ There is no separate “sources” table yet; names are created on first ingest.
 - **Create API key**: plaintext shown once in a dialog; save it immediately
 - **Revoke**: deactivates the key; ingest with that key returns **401**
 
-## Requirements
+## Management API
 
-- API running with **Postgres** configured (keys and source stats need persistence)
-- Management API enabled (`QikLog:Management:Enabled=true`; on by default in **Development**)
-
-## Management API (optional)
-
-When enabled, the API also exposes these routes. They require a signed-in access
+The API also exposes these routes. They require a signed-in access
 token (`Authorization: Bearer <JWT>`); ingest API keys are not accepted.
 
 | Method | Path | Purpose |

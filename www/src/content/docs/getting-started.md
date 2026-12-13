@@ -19,9 +19,7 @@ QikLog is real-time log tailing for developers: send a line, watch it appear in 
 
 ## What you need
 
-- **API**: receives logs (default local port `5080`)
-- **Web app**: Blazor dashboard for live tail (default local port `5081`)
-- **Optional CLI**: `qiklog send` and `qiklog tail-file` from your terminal
+Nothing to install. Send lines over HTTP and watch them in the browser. There is an optional [CLI](/docs/cli/) for your terminal.
 
 ## Fastest path
 
@@ -30,11 +28,10 @@ QikLog is real-time log tailing for developers: send a line, watch it appear in 
 3. [Quickstart](/docs/quickstart/): from a log link to your own account and API key
 4. [Ingest API](/docs/ingest-api/): `POST /v1/logs` with Bearer or `X-QikLog-API-Key`
 5. [Live tail](/docs/live-tail/): open the browser viewer
-6. [API keys](/docs/api-keys/): required on the hosted service; optional locally
+6. [API keys](/docs/api-keys/): required to send to your own account
 7. [Serilog](/docs/serilog/): one line in Program.cs
 8. [CLI](/docs/cli/): ship logs from scripts and files
 9. [Manage UI](/docs/manage-ui/): list sources and keys in the dashboard
-10. [Self-hosting](/docs/self-hosting/): run the stack yourself with Docker
 
 Hosted ingest (key required):
 

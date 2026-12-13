@@ -28,7 +28,7 @@ Homebrew / Scoop packages are planned later.
 
 | Option | Env var | Default | Description |
 |--------|---------|---------|-------------|
-| `--api` | — | `http://localhost:5080` | API base URL |
+| `--api` | — | `http://localhost:5080` | API base URL. Use `https://api.qiklog.com` |
 | `--key` / `-k` | `QIKLOG_API_KEY` | — | API key when auth is enabled |
 
 ## send — one log line
@@ -88,16 +88,6 @@ dotnet run --project src/QikLog.Cli -- tail-file ./app.log --source mybox
 
 Press `Ctrl+C` to stop. Useful for dev boxes and quick demos without changing application code.
 
-## key create — development only
-
-Creates a key via `POST /v1/dev/keys` (API must be in Development):
-
-```bash
-dotnet run --project src/QikLog.Cli -- key create --name "local dev"
-```
-
-Prints JSON with the new key. Store it in `QIKLOG_API_KEY` or your password manager.
-
 ## Typical workflows
 
 **Smoke test after deploy**
@@ -116,4 +106,4 @@ Or open `/tail/production` on the web app while shipping logs.
 
 ## Next steps
 
-You are through the core docs. Wire a .NET app with [Serilog](/docs/serilog/), revisit [Getting started](/docs/) for the mental model, or run [Self-hosting](/docs/self-hosting/) on a fresh machine.
+You are through the core docs. Wire a .NET app with [Serilog](/docs/serilog/), or revisit [Getting started](/docs/) for the mental model.
