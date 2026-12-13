@@ -1,10 +1,12 @@
 using QikLog.Api;
 using QikLog.Api.Observability;
 using QikLog.Api.OpenApi;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using QikLog.Api.Hubs;
+using QikLog.Api.Links;
 using QikLog.Infrastructure.Tenants;
 using QikLog.Api.Middleware;
 using QikLog.Core;
@@ -17,7 +19,8 @@ using CoreLogLevel = QikLog.Core.LogLevel;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR()
+    .AddHubOptions<LinkHub>(options => options.MaximumReceiveMessageSize = LinkHub.MaxMessageBytes);
 builder.Services.AddQikLogPersistence(builder.Configuration, builder.Environment);
 builder.Services.AddQikLogJwtAuth(builder.Configuration, builder.Environment);
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -33,7 +36,15 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials());
+
+    // Log links are called from anywhere (a visitor's page, their app) and carry no credentials.
+    options.AddPolicy(LinkEndpoints.CorsPolicy, policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .WithMethods("GET", "POST"));
 });
+builder.Services.AddSingleton<LinkCreateLimiter>();
+builder.Services.AddSingleton<LinkConnectionLimiter>();
 
 var app = builder.Build();
 
@@ -141,6 +152,7 @@ app.MapPost("/v1/logs", async (
 .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
 app.MapQikLogManagement();
+app.MapQikLogLinks();
 app.MapQikLogBilling();
 
 // Back-compat alias for CLI/scripts when management API is enabled.
@@ -221,6 +233,8 @@ app.MapGet("/v1/sources/{source}/logs", async (
 .ProducesProblem(StatusCodes.Status403Forbidden);
 
 app.MapHub<LogHub>("/hubs/logs");
+// WebSockets only: no CORS negotiate from other sites, and no sticky sessions needed.
+app.MapHub<LinkHub>(LinkHub.Path, options => options.Transports = HttpTransportType.WebSockets);
 app.MapQikLogObservability();
 
 app.Run();

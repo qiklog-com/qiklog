@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -5,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using QikLog.Infrastructure.Auth;
 using QikLog.Infrastructure.Billing;
 using QikLog.Infrastructure.Data;
+using QikLog.Infrastructure.Links;
 using QikLog.Infrastructure.Sources;
 using QikLog.Infrastructure.Tenants;
 
@@ -23,9 +25,11 @@ public static class DependencyInjection
         services.Configure<QikLogAuthOptions>(configuration.GetSection(QikLogAuthOptions.SectionName));
         services.Configure<UsageLimitOptions>(configuration.GetSection(UsageLimitOptions.SectionName));
         services.Configure<StripeOptions>(configuration.GetSection(StripeOptions.SectionName));
+        services.Configure<LogLinkOptions>(configuration.GetSection(LogLinkOptions.SectionName));
         services.AddScoped<IIngestContext, IngestContext>();
         services.AddSingleton<ApiKeyHasher>();
         services.AddSingleton<ApiKeyRateLimiter>();
+        services.TryAddSingleton(TimeProvider.System);
 
         if (environment.IsEnvironment("Testing"))
         {
@@ -39,6 +43,8 @@ public static class DependencyInjection
             services.AddScoped<IApiKeyService, ApiKeyService>();
             services.AddScoped<ISourceCatalog, SourceCatalogService>();
             services.AddScoped<IUsageLimitService, UsageLimitService>();
+            services.AddScoped<ITenantBillingService, TenantBillingService>();
+            services.AddScoped<ILogLinkService, EfLogLinkService>();
             RegisterTenantServices(services);
             return services;
         }
@@ -51,6 +57,8 @@ public static class DependencyInjection
             services.AddSingleton<IApiKeyService, NullApiKeyService>();
             services.AddSingleton<ISourceCatalog, NullSourceCatalog>();
             services.AddSingleton<IUsageLimitService, NullUsageLimitService>();
+            services.AddSingleton<ITenantBillingService, NullTenantBillingService>();
+            services.AddSingleton<ILogLinkService, NullLogLinkService>();
             return services;
         }
 
@@ -62,6 +70,8 @@ public static class DependencyInjection
         services.AddScoped<IApiKeyService, ApiKeyService>();
         services.AddScoped<ISourceCatalog, SourceCatalogService>();
         services.AddScoped<IUsageLimitService, UsageLimitService>();
+        services.AddScoped<ITenantBillingService, TenantBillingService>();
+        services.AddScoped<ILogLinkService, EfLogLinkService>();
         RegisterTenantServices(services);
         return services;
     }

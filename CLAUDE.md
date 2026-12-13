@@ -12,17 +12,20 @@ Note: the "What we are NOT building right now" list in qiklog.mdc predates Phase
 
 ## Current scope
 
-1. **Milestone 1, self-serve:** a stranger can sign up, create a source and API key, and see their own logs with no manual database work (Path B in POST_LAUNCH.md). Serilog sink batches and retries instead of silently dropping. New package `QikLog.Extensions.Logging` (an `ILoggerProvider`).
-2. **Azure move:** QikLog goes back to Azure Container Apps from Railway (see docs/AZURE_DEPLOY.md). Railway stays live until DNS cutover is approved.
-3. Later: Stripe checkout, search, retention per plan, alerts.
+The plan is in SPEC.md and the working list is in tasks/BACKLOG.md. Work one slice at a time, in order. docs/process/HUMAN-GATES.md lists where Jamey must say yes. Older plan docs (docs/PROJECT_PLAN.md, docs/TODO.md, POST_LAUNCH.md, docs/LAUNCH_CHECKLIST.md, docs/SHIP_CHECKLIST.md) are history.
+
+1. **Before launch (Tue 2027-01-26):** first dollar, keep this link, history by plan, reliable .NET sending, ready for strangers, quiet test.
+2. **After launch:** the Azure move (docs/specs/azure-move.md), search and alerts, reach. Railway stays live until DNS cutover is approved.
 
 Out of scope until asked: mobile/desktop clients in `clients/`, new brand work, OpenTelemetry.
 
 ## Layout
 
-- `src/QikLog.Core` domain, `QikLog.Api` minimal API + SignalR `LogHub`, `QikLog.Web` Blazor Server dashboard, `QikLog.Cli`, `QikLog.Infrastructure` (Postgres), `QikLog.Serilog` sink (on NuGet).
+- `src/QikLog.Core` domain, `QikLog.Api` minimal API + SignalR `LogHub`, `QikLog.Web` Blazor Server dashboard, `QikLog.Cli`, `QikLog.Infrastructure` (Postgres), `QikLog.Serilog` sink (on NuGet), `QikLog.Extensions.Logging` ILogger provider (log links only, not on NuGet yet).
 - `tests/` xUnit + Shouldly. `QikLog.Smoke.Tests` hit a live deployment and only run with `QIKLOG_SMOKE=1`.
 - `www/` Astro marketing site and end-user docs (Vercel).
+- `packages/browser/` the browser script that adds `x-correlation-id` and logs requests to a log link. Copy changes to `www/public/browser/0.1/`; a test checks they match.
+- `packages/embed/` the `<qiklog-tail>` web component (Stencil) and its React, Vue and Angular wrappers. `make embed` rebuilds the copy served from `www/public/embed/`.
 - `scripts/` + `Makefile` deploy and dev tooling. `docs/` internal docs.
 
 ## Commands

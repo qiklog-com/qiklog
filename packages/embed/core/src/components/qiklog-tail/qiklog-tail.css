@@ -1,0 +1,160 @@
+/*
+ * Colors come from src/QikLog.Web/wwwroot/brand/brand.css. They are repeated here
+ * because this file ships to other sites, where those tokens do not exist. Each one can
+ * be overridden from the host page, e.g. qiklog-tail { --qiklog-background: black; }
+ */
+:host {
+  --_bg: var(--qiklog-background, #2e2a26);
+  --_fg: var(--qiklog-color, #fcfaf5);
+  --_muted: var(--qiklog-muted, #b5aca0);
+  --_border: var(--qiklog-border, #5c554d);
+  --_debug: var(--qiklog-debug, #79c0ff);
+  --_info: var(--qiklog-info, #56d364);
+  --_warning: var(--qiklog-warning, #e3b341);
+  --_error: var(--qiklog-error, #ff8a80);
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 20rem;
+  overflow: hidden;
+  border: 1px solid var(--_border);
+  border-radius: var(--qiklog-radius, 8px);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--qiklog-font, 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-size: var(--qiklog-font-size, 0.85rem);
+  line-height: 1.5;
+  text-align: left;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+:host([theme='light']) {
+  --_bg: var(--qiklog-background, #fcfaf5);
+  --_fg: var(--qiklog-color, #2e2a26);
+  --_muted: var(--qiklog-muted, #5c554d);
+  --_border: var(--qiklog-border, #d9d3ca);
+  --_debug: var(--qiklog-debug, #0b5cad);
+  --_info: var(--qiklog-info, #1a6e2b);
+  --_warning: var(--qiklog-warning, #855200);
+  --_error: var(--qiklog-error, #b3261e);
+}
+
+@media (prefers-color-scheme: light) {
+  :host([theme='auto']) {
+    --_bg: var(--qiklog-background, #fcfaf5);
+    --_fg: var(--qiklog-color, #2e2a26);
+    --_muted: var(--qiklog-muted, #5c554d);
+    --_border: var(--qiklog-border, #d9d3ca);
+    --_debug: var(--qiklog-debug, #0b5cad);
+    --_info: var(--qiklog-info, #1a6e2b);
+    --_warning: var(--qiklog-warning, #855200);
+    --_error: var(--qiklog-error, #b3261e);
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.85rem;
+  border-bottom: 1px solid var(--_border);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  flex: none;
+  color: var(--_muted);
+}
+
+.status[data-status='live']::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--_info);
+}
+
+.lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.6rem 0.85rem;
+}
+
+.lines:focus-visible {
+  outline: 2px solid var(--_debug);
+  outline-offset: -2px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--_muted);
+}
+
+.line {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.1rem 0;
+}
+
+time {
+  flex: none;
+  color: var(--_muted);
+}
+
+.level {
+  flex: none;
+  min-width: 3.2rem;
+  font-weight: 600;
+  color: var(--_muted);
+}
+
+.line[data-level='debug'] .level {
+  color: var(--_debug);
+}
+
+.line[data-level='info'] .level {
+  color: var(--_info);
+}
+
+.line[data-level='warning'] .level {
+  color: var(--_warning);
+}
+
+.line[data-level='error'] .level,
+.line[data-level='critical'] .level {
+  color: var(--_error);
+}
+
+.message {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Time and level share the first row, and the message gets the full width. */
+@container (max-width: 26rem) {
+  .line {
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
+  .message {
+    flex-basis: 100%;
+  }
+}
+
+.lines {
+  container-type: inline-size;
+}

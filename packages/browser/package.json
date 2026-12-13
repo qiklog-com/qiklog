@@ -1,0 +1,10 @@
+{
+  "name": "@qiklog/browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adds x-correlation-id to a page's requests and logs them to a QikLog link.",
+  "main": "qiklog.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}

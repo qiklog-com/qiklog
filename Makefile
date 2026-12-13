@@ -101,7 +101,7 @@ help: ## Show this help
 	@printf '  make azure         $(DIM)# setup + deploy$(RESET)\n\n'
 
 # ── .NET ──────────────────────────────────────────────────────────────────────
-.PHONY: restore build test test-all smoke smoke-local clean install-cli uninstall-cli pack-serilog
+.PHONY: restore build test test-all smoke smoke-local clean install-cli uninstall-cli pack-serilog pack-logging pack-skill
 restore: ## dotnet restore
 	$(call banner,Restore)
 	$(call step,dotnet restore $(SLN))
@@ -175,6 +175,16 @@ pack-serilog: ## Pack QikLog.Serilog nupkg into artifacts/nuget (does not publis
 	$(call step,dotnet pack src/QikLog.Serilog -c $(CONFIG))
 	@dotnet pack $(ROOT)/src/QikLog.Serilog/QikLog.Serilog.csproj -c $(CONFIG) -o $(ROOT)/artifacts/nuget
 	$(call ok,nupkg in artifacts/nuget)
+
+pack-logging: ## Pack QikLog.Extensions.Logging nupkg into artifacts/nuget (does not publish)
+	$(call banner,Pack QikLog.Extensions.Logging)
+	@dotnet pack $(ROOT)/src/QikLog.Extensions.Logging/QikLog.Extensions.Logging.csproj -c $(CONFIG) -o $(ROOT)/artifacts/nuget
+	$(call ok,nupkg in artifacts/nuget)
+
+pack-skill: ## Package the install-qiklog skill into www/public/skills
+	$(call banner,Pack install-qiklog skill)
+	@python3 $(ROOT)/scripts/package-skill.py
+	$(call ok,Downloads in www/public/skills)
 
 uninstall-cli: ## Remove qiklog from PREFIX
 	$(call banner,Uninstall CLI)
@@ -275,6 +285,12 @@ azure: azure-setup azure-deploy ## Full Azure path: infra then deploy
 
 # ── Marketing site (www/) ─────────────────────────────────────────────────────
 WWW_DIR := $(ROOT)/www
+.PHONY: embed
+embed: ## Build <qiklog-tail> and refresh the copy qiklog.com serves
+	$(call banner,embed build)
+	@cd $(ROOT)/packages/embed && npm ci && npm test && npm run build && node scripts/copy-to-www.mjs
+	$(call ok,embed built → www/public/embed/)
+
 .PHONY: www-install www-dev www-build www-docker
 www-install: ## npm install in www/
 	$(call banner,www install)

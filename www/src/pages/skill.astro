@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { skill, skillParts } from '../lib/skill';
+
+const appUrl = (import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081').replace(/\/$/, '');
+const pluginCommands = `/plugin marketplace add qiklog-com/qiklog
+/plugin install qiklog@qiklog`;
+const copyCommands = `curl -LO https://www.qiklog.com${skill.zip}
+unzip ${skill.zipName} -d ~/.claude/skills`;
+---
+<BaseLayout
+  title="Claude skill · QikLog"
+  description="A free Claude skill that installs QikLog in an ASP.NET Core app: server, browser and database lines under one ID."
+>
+  <SiteNav appUrl={appUrl} />
+  <main class="container">
+    <header>
+      <h1>Let Claude install QikLog.</h1>
+      <p class="lede">
+        A free skill for ASP.NET Core apps. Claude makes the changes, then checks that lines arrive. You read one
+        request from the click to the SQL.
+      </p>
+    </header>
+
+    <section aria-labelledby="parts">
+      <h2 id="parts">What it installs</h2>
+      <dl>
+        {skillParts.map((part) => (
+          <div>
+            <dt>{part.name}</dt>
+            <dd>{part.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>Ask for one part or all three. Every line of a request carries the same <code>x-correlation-id</code>.</p>
+    </section>
+
+    <section aria-labelledby="install">
+      <h2 id="install">Install the skill</h2>
+      <div class="ways">
+        <div class="way">
+          <h3>Claude Code</h3>
+          <p>The best fit, because it can edit your project and run it. In a session:</p>
+          <pre><code>{pluginCommands}</code></pre>
+          <p>Or copy the skill into your own skills folder:</p>
+          <pre><code>{copyCommands}</code></pre>
+        </div>
+        <div class="way">
+          <h3>Claude on web and desktop</h3>
+          <p class="downloads">
+            <a class="btn btn-primary" href={skill.zip} download>Download ZIP (v{skill.version})</a>
+            <a href={skill.skillFile} download>Same file as .skill</a>
+          </p>
+          <ol>
+            <li>Download the ZIP. Do not unzip it.</li>
+            <li>In Claude, open <a href="https://claude.ai/customize/skills">Customize &gt; Skills</a>.</li>
+            <li>Select <strong>Add</strong>, then <strong>Upload skill</strong>, and choose the file.</li>
+          </ol>
+          <p>In a chat, Claude cannot open your project. Attach the files it asks for and it gives back edited ones.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="use">
+      <h2 id="use">Use it</h2>
+      <pre><code>Install QikLog in this app: server, browser and database.</code></pre>
+      <p>
+        To update, download the newest version here. With the plugin, run
+        <code>/plugin marketplace update qiklog</code>.
+      </p>
+    </section>
+
+    <section aria-labelledby="before">
+      <h2 id="before">Before you use it</h2>
+      <ul>
+        <li>
+          <strong>Anyone with a log link can read its lines</strong>, including your SQL and error messages. The skill
+          sets it up for development, not for live sites.
+        </li>
+        <li>The server part needs .NET 9 or later.</li>
+        <li>
+          The versions of our .NET packages it needs are not on nuget.org yet. Until they are, the skill asks you
+          before it builds them from our public source.
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="read">
+      <h2 id="read">Read it first</h2>
+      <p>
+        A skill is a set of instructions that Claude follows. This one has no scripts. These are all the files in the
+        download, and the <a href={skill.source}>source is on GitHub</a>.
+      </p>
+      <h3 class="file">SKILL.md</h3>
+      <pre class="contents" tabindex="0" aria-label="SKILL.md"><code>{skill.skillMd}</code></pre>
+      {skill.references.map((file) => (
+        <details>
+          <summary>{file.name}</summary>
+          <pre class="contents" tabindex="0" aria-label={file.name}><code>{file.text}</code></pre>
+        </details>
+      ))}
+    </section>
+
+    <p>To make the changes by hand, see <a href="/docs/tracing/">Trace a request</a>.</p>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  main {
+    padding: 3rem 0 4rem;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--ql-font-display);
+    line-height: 1.15;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4.6vw, 2.9rem);
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .lede {
+    margin: 0.75rem 0 0;
+    max-width: 60ch;
+    font-size: 1.15rem;
+    color: var(--ql-ink-muted);
+  }
+
+  section {
+    margin-top: 2.75rem;
+  }
+
+  p,
+  li {
+    max-width: 72ch;
+  }
+
+  li {
+    margin: 0.35rem 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0.2rem 0 0;
+    color: var(--ql-ink-muted);
+  }
+
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  code,
+  pre {
+    font-family: var(--ql-font-mono);
+    font-size: 0.85rem;
+  }
+
+  pre {
+    margin: 0.75rem 0;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    line-height: 1.6;
+    border: 1px solid var(--ql-hairline);
+    border-radius: var(--ql-radius-sm);
+  }
+
+  .contents {
+    max-height: 28rem;
+    overflow: auto;
+    white-space: pre-wrap;
+  }
+
+  .file,
+  summary {
+    font-family: var(--ql-font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .file {
+    margin-top: 1.25rem;
+  }
+
+  summary {
+    padding: 0.6rem 0;
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    dl,
+    .ways {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
