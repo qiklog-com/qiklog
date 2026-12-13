@@ -77,6 +77,8 @@ curl "https://qiklog.com/l/k7mq2x9d4fab/raw?last=20"
 
 `last` is how many lines to return, newest at the bottom (default 100, max 500).
 
+To show it on your own page, [embed it](/docs/embed/) with one HTML tag.
+
 ### For coding agents
 
 An agent that is debugging deployed code cannot open a dashboard, but it can use curl. Put this in `CLAUDE.md` or `.cursor/rules`:
@@ -86,6 +88,14 @@ When debugging deployed code, do not guess. Log to QIKLOG_URL and read it back.
 Send:  curl "$QIKLOG_URL" -d "checkout: cart was null"
 Read:  curl "$QIKLOG_URL/raw?last=50"
 ```
+
+### Lines that belong together
+
+Add `?correlation=` or an `x-correlation-id` header when you send, and the live tail can show just those lines. So can `raw?correlation=...`. See [Trace a request](/docs/tracing/).
+
+### From a .NET app
+
+`builder.Logging.AddQikLog(link)` sends every `ILogger` line. See [Trace a request](/docs/tracing/) for setup.
 
 ## Limits
 
@@ -123,4 +133,5 @@ For logs that only you can read and that do not expire, [create a free account](
 
 - [Quickstart](/docs/quickstart/): from a log link to your own account
 - [Ingest API](/docs/ingest-api/): the keyed endpoint, with structured properties
+- [Trace a request](/docs/tracing/): one ID from browser to server to database
 - [Serilog](/docs/serilog/): send your .NET logs with one line

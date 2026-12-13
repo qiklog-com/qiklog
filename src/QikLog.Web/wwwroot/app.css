@@ -353,6 +353,38 @@ h1:focus,
     white-space: nowrap;
 }
 
+/* One request's ID on a tail row, and the bar shown while filtering by it. */
+.ql-trace-chip,
+.ql-trace-clear {
+    flex: none;
+    align-self: flex-start;
+    padding: 0 0.4rem;
+    border: 1px solid var(--ql-surface-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ql-accent-teal);
+    font: inherit;
+    cursor: pointer;
+}
+
+.ql-trace-chip {
+    margin-left: auto;
+}
+
+/* Sits on the light page, not the dark tail. */
+.ql-trace-clear {
+    color: inherit;
+}
+
+.ql-trace-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
 @media (max-width: 420px) {
     .ql-playground.ql-page-wide {
         padding: 1.25rem 1rem 2.5rem;

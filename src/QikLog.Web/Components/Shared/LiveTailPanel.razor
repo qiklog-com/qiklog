@@ -60,6 +60,14 @@
             </FluentMessageBar>
         }
 
+        @if (_trace is not null)
+        {
+            <div class="ql-trace-bar" data-trace-filter>
+                <span>Showing one request: <code>@_trace</code></span>
+                <button type="button" class="ql-trace-clear" @onclick="() => _trace = null">Show all lines</button>
+            </div>
+        }
+
         <FluentCard Style="padding: 0; background: var(--ql-surface-ink); color: var(--ql-text-fg); border: 1px solid var(--ql-surface-border);">
             <div id="tail-viewport" class="ql-tail-viewport" style="@ViewportStyle">
                 @if (_entries.Count == 0)
@@ -77,12 +85,20 @@
                 }
                 else
                 {
-                    @foreach (var row in _entries)
+                    @foreach (var row in VisibleRows)
                     {
                         <div @key="row.Sequence" class="ql-tail-row">
                             <span class="ql-tail-ts">@LocalTime(row.Entry.Timestamp)</span>
                             <span class="ql-tail-level" style="@LevelStyle(row.Entry.Level)">@LevelLabel(row.Entry.Level)</span>
                             <span class="ql-tail-msg">@row.Entry.Message</span>
+                            @if (!Compact && row.Trace is { } trace)
+                            {
+                                <button type="button"
+                                        class="ql-trace-chip"
+                                        title="@($"Show only request {trace}")"
+                                        aria-label="@($"Show only request {trace}")"
+                                        @onclick="() => _trace = trace">@ShortTrace(trace)</button>
+                            }
                             @if (!string.IsNullOrEmpty(row.Note))
                             {
                                 <span class="ql-tail-latency">@row.Note</span>
@@ -156,7 +172,11 @@
     private const int BufferCap = 500;
     private const int FlushIntervalMs = 100;
 
-    private sealed record LogRow(long Sequence, LogEntry Entry, string? Note);
+    private sealed record LogRow(long Sequence, LogEntry Entry, string? Note)
+    {
+        /// <summary>Correlation ID of the request this line belongs to, if any.</summary>
+        public string? Trace { get; } = CorrelationId.Of(Entry);
+    }
 
     private readonly List<LogRow> _entries = [];
     private readonly ConcurrentQueue<LogEntry> _incoming = new();
@@ -164,6 +184,13 @@
     private readonly CancellationTokenSource _cts = new();
     private Task? _flushLoop;
     private long _sequence;
+    private string? _trace;
+
+    private IEnumerable<LogRow> VisibleRows =>
+        _trace is null ? _entries : _entries.Where(row => row.Trace == _trace);
+
+    /// <summary>The end of the ID. ULIDs made close together share their beginning.</summary>
+    private static string ShortTrace(string trace) => trace.Length <= 6 ? trace : trace[^6..];
 
     private HubConnection? _hub;
     private bool AutoScroll { get; set; } = true;
@@ -399,6 +426,7 @@
         }
 
         _entries.Clear();
+        _trace = null;
         _historyLoaded = 0;
         StateHasChanged();
     }

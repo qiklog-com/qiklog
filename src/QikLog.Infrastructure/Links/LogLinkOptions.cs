@@ -32,4 +32,7 @@ public sealed class LogLinkOptions
     /// a link on the API is redirected to the live tail there.
     /// </summary>
     public string? WebBaseUrl { get; set; }
+
+    /// <summary>Open live-stream connections from pages on other sites, per client address. 0 turns the limit off.</summary>
+    public int ConnectionsPerIp { get; set; } = 100;
 }

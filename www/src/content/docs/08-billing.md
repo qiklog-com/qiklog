@@ -1,7 +1,7 @@
 ---
 title: Billing
 description: Stripe Pro checkout and usage limits.
-order: 10
+order: 11
 ---
 
 ## Plans

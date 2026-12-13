@@ -1,0 +1,27 @@
+{
+  "name": "@qiklog/embed-vue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vue component for a live QikLog log link.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@qiklog/embed": "0.1.0",
+    "@stencil/vue-output-target": "^0.15.2"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.38"
+  }
+}

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -32,9 +33,11 @@ public interface ILogLinkService
 
     Task<LogLink> CreateAsync(CancellationToken cancellationToken);
 
+    /// <param name="correlationId">Ties every line in this call to one request. Null for none.</param>
     Task<LogLinkAppendResult> AppendAsync(
         string id,
         IReadOnlyList<LinkLine> lines,
+        string? correlationId,
         CancellationToken cancellationToken);
 
     /// <summary>Newest <paramref name="limit"/> lines, oldest first. Works on a full link.</summary>
@@ -54,6 +57,7 @@ public sealed class NullLogLinkService : ILogLinkService
     public Task<LogLinkAppendResult> AppendAsync(
         string id,
         IReadOnlyList<LinkLine> lines,
+        string? correlationId,
         CancellationToken cancellationToken) =>
         Task.FromResult(new LogLinkAppendResult(LogLinkStatus.NotFound, [], 0));
 
@@ -96,6 +100,7 @@ public sealed class EfLogLinkService(
     public async Task<LogLinkAppendResult> AppendAsync(
         string id,
         IReadOnlyList<LinkLine> lines,
+        string? correlationId,
         CancellationToken cancellationToken)
     {
         if (!LogLinkId.IsValid(id))
@@ -114,10 +119,14 @@ public sealed class EfLogLinkService(
             return new LogLinkAppendResult(LogLinkStatus.Full, [], 0);
 
         var source = LogLinkId.SourceFor(id);
+        var properties = correlationId is null
+            ? null
+            : new Dictionary<string, string> { [CorrelationId.PropertyName] = correlationId };
+        var propertiesJson = properties is null ? null : JsonSerializer.Serialize(properties);
         var entries = new List<LogEntry>(Math.Min(room, lines.Count));
         foreach (var line in lines.Take(room))
         {
-            entries.Add(new LogEntry(source, line.Level, line.Message, now));
+            entries.Add(new LogEntry(source, line.Level, line.Message, now, properties));
             db.LogEntries.Add(new LogEntryEntity
             {
                 Source = source,
@@ -125,7 +134,7 @@ public sealed class EfLogLinkService(
                 Message = line.Message,
                 Timestamp = now,
                 ReceivedAt = now,
-                PropertiesJson = null,
+                PropertiesJson = propertiesJson,
                 ApiKeyId = null
             });
         }
@@ -160,7 +169,7 @@ public sealed class EfLogLinkService(
         rows.Reverse();
         return new LogLinkReadResult(
             LogLinkStatus.Ok,
-            rows.Select(r => new LogEntry(r.Source, r.Level, r.Message, r.Timestamp)).ToList());
+            rows.Select(EfLogHistoryService.ToLogEntry).ToList());
     }
 
     public async Task<int> PurgeExpiredAsync(int maxLinks, CancellationToken cancellationToken)

@@ -28,8 +28,42 @@ public static class QikLogLoggerConfigurationExtensions
         TimeSpan? flushInterval = null)
     {
         ArgumentNullException.ThrowIfNull(loggerSinkConfiguration);
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
         var http = CreateClient(apiUrl, apiKey, handler: null);
-        return Attach(loggerSinkConfiguration, http, source, ownsHttp: true, batchSizeLimit, flushInterval);
+        var sink = new QikLogBatchedSink(http, source.Trim(), ownsHttp: true);
+        return Attach(loggerSinkConfiguration, sink, batchSizeLimit, flushInterval);
+    }
+
+    /// <summary>
+    /// Send log events to a log link, with no account or key. Anyone who has the link can
+    /// read the lines, so use it while debugging and do not log secrets. A
+    /// <c>CorrelationId</c> property ties the lines of one request together.
+    /// </summary>
+    /// <param name="loggerSinkConfiguration">The Serilog <c>WriteTo</c> configuration.</param>
+    /// <param name="link">The log link, e.g. <c>https://qiklog.com/l/k7mq2x9d4fab</c>.</param>
+    /// <returns>The logger configuration, for chaining.</returns>
+    public static LoggerConfiguration QikLog(this LoggerSinkConfiguration loggerSinkConfiguration, string link) =>
+        QikLog(loggerSinkConfiguration, link, handler: null);
+
+    /// <summary>Test hook: a log link and an <see cref="HttpMessageHandler"/>.</summary>
+    internal static LoggerConfiguration QikLog(
+        this LoggerSinkConfiguration loggerSinkConfiguration,
+        string link,
+        HttpMessageHandler? handler)
+    {
+        ArgumentNullException.ThrowIfNull(loggerSinkConfiguration);
+        if (!Uri.TryCreate(link?.Trim().TrimEnd('/'), UriKind.Absolute, out var address)
+            || address.Scheme is not ("https" or "http")
+            || !address.AbsolutePath.StartsWith("/l/", StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Expected a log link such as https://qiklog.com/l/k7mq2x9d4fab.", nameof(link));
+        }
+
+        var sink = new QikLogLinkSink(
+            CreateClient(address.GetLeftPart(UriPartial.Authority), apiKey: null, handler),
+            new Uri(address.GetLeftPart(UriPartial.Path)));
+        // A short wait, so server lines land close to the browser line of the same request.
+        return Attach(loggerSinkConfiguration, sink, batchSizeLimit: 50, TimeSpan.FromMilliseconds(200));
     }
 
     /// <summary>Test hook: inject an <see cref="HttpMessageHandler"/>.</summary>
@@ -44,11 +78,13 @@ public static class QikLogLoggerConfigurationExtensions
     {
         ArgumentNullException.ThrowIfNull(loggerSinkConfiguration);
         ArgumentNullException.ThrowIfNull(handler);
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
         var http = CreateClient(apiUrl, apiKey, handler);
-        return Attach(loggerSinkConfiguration, http, source, ownsHttp: true, batchSizeLimit, flushInterval);
+        var sink = new QikLogBatchedSink(http, source.Trim(), ownsHttp: true);
+        return Attach(loggerSinkConfiguration, sink, batchSizeLimit, flushInterval);
     }
 
-    private static HttpClient CreateClient(string apiUrl, string apiKey, HttpMessageHandler? handler)
+    private static HttpClient CreateClient(string apiUrl, string? apiKey, HttpMessageHandler? handler)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(apiUrl);
 
@@ -66,15 +102,10 @@ public static class QikLogLoggerConfigurationExtensions
 
     private static LoggerConfiguration Attach(
         LoggerSinkConfiguration loggerSinkConfiguration,
-        HttpClient http,
-        string source,
-        bool ownsHttp,
+        IBatchedLogEventSink sink,
         int batchSizeLimit,
         TimeSpan? flushInterval)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(source);
-
-        var batched = new QikLogBatchedSink(http, source.Trim(), ownsHttp);
         var options = new PeriodicBatchingSinkOptions
         {
             BatchSizeLimit = batchSizeLimit < 1 ? 1 : batchSizeLimit,
@@ -83,6 +114,6 @@ public static class QikLogLoggerConfigurationExtensions
             EagerlyEmitFirstEvent = true
         };
 
-        return loggerSinkConfiguration.Sink(new PeriodicBatchingSink(batched, options));
+        return loggerSinkConfiguration.Sink(new PeriodicBatchingSink(sink, options));
     }
 }

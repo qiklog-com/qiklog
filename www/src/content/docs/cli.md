@@ -1,7 +1,7 @@
 ---
 title: CLI
 description: qiklog send, watch, tail-file, and key management from the terminal.
-order: 8
+order: 9
 ---
 
 The `qiklog` CLI ships and receives logs from your terminal — useful for scripts, CI, live tail, and tailing local files.

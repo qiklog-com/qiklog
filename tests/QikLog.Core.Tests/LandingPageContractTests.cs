@@ -51,7 +51,10 @@ public sealed class LandingPageContractTests
         hero.ShouldContain("fetch(`${api}/l`, { method: 'POST' })");
         hero.ShouldContain("/embed/l/");
         hero.ShouldContain("Send a test line");
+        // The test line sends exactly what the sample shows (2026-11-24).
         hero.ShouldContain("fetch(link.url, { method: 'POST', body: 'it broke' })");
+        hero.ShouldNotContain("hello from the browser");
+        ReadRepoFile("www/src/lib/link-deck.ts").ShouldContain("-d \"it broke\"");
         hero.ShouldContain("Anyone with this link can read it, so do not log secrets. It lasts 24 hours and holds 500 lines.");
 
         // Then: accounts are mentioned only after the first line lands
@@ -232,6 +235,26 @@ public sealed class LandingPageContractTests
         preview.ShouldNotContain("width: min(100%, 22rem)");
         preview.ShouldNotContain("#2E2A26");
         preview.ShouldNotContain("#B94700");
+    }
+
+    [Fact]
+    public void Given_embed_iframe_When_tail_panel_renders_Then_frame_document_does_not_scroll()
+    {
+        // Given: the marketing site iframes /embed/tail/{source} at a fixed height
+        var embedPage = ReadRepoFile("src/QikLog.Web/Components/Pages/EmbedTail.razor");
+        var brandCss = ReadRepoFile("src/QikLog.Web/wwwroot/brand/brand.css");
+
+        // When: the embed sizes its log viewport and root
+        var rootRule = brandCss[brandCss.IndexOf(".ql-embed-root {", StringComparison.Ordinal)..];
+        rootRule = rootRule[..rootRule.IndexOf('}')];
+
+        // Then: the viewport is sized from the frame height, not a fixed rem value,
+        // and the root is clipped to the frame so the iframe document never scrolls
+        embedPage.ShouldContain("ViewportHeight=\"calc(100vh - 4rem)\"");
+        embedPage.ShouldNotContain("ViewportHeight=\"22rem\"");
+        rootRule.ShouldContain("height: 100vh;");
+        rootRule.ShouldContain("overflow: hidden;");
+        rootRule.ShouldNotContain("min-height");
     }
 
     [Fact]

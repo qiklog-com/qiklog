@@ -73,6 +73,18 @@ dotnet run --project src/QikLog.Cli -- send -s demo -m "hello" --key "$QIKLOG_AP
 
 Docker Compose keeps `QikLog__Ingest__RequireApiKey=false` so the README curl still works without a key.
 
+## Claude skill
+
+`plugins/qiklog` is a Claude Code plugin with one skill, which installs QikLog in an ASP.NET
+Core app. People get it from [qiklog.com/skill](https://www.qiklog.com/skill/) or with:
+
+```
+/plugin marketplace add qiklog-com/qiklog
+/plugin install qiklog@qiklog
+```
+
+After a change, raise the version in `SKILL.md` and `plugin.json`, then run `make pack-skill`.
+
 ## Marketing site (www.qiklog.com)
 
 Static landing page and **end-user docs** in [`www/`](www/): Astro + Field Clinical brand CSS. Not the Blazor dashboard. Guides live at `/docs/` (quickstart, ingest API, live tail, API keys, CLI).
@@ -93,7 +105,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full detail.
 - **QikLog.Api**: ASP.NET Core 9 minimal API + SignalR hub. Ingest + real-time.
 - **QikLog.Web**: Blazor Server dashboard. Fluent UI Blazor components.
 - **QikLog.Cli**: single-file .NET tool. `qiklog send`, `qiklog watch`, `qiklog tail-file`. Install with `make install-cli`.
-- **QikLog.Serilog**: Serilog sink. `WriteTo.QikLog(apiUrl, apiKey, source)`. Pack with `make pack-serilog` (not published to nuget.org from CI).
+- **QikLog.Serilog**: Serilog sink. `WriteTo.QikLog(apiUrl, apiKey, source)`. Published by hand with the Publish NuGet workflow, which also publishes `QikLog.Extensions.Logging`.
 
 ## Project plan
 
