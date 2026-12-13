@@ -21,6 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-This license applies ONLY to the QikLog.Serilog package (this directory).
+This license applies ONLY to the QikLog plugin for Claude (this directory).
 It does not apply to, and should not be read as licensing, any other part
 of the QikLog repository or product.
