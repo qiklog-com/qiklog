@@ -62,4 +62,3 @@ Free accounts take 10,000 log lines a month. Pro takes 500,000. When you reach t
 - [Ingest API](/docs/ingest-api/): full request format
 - [API keys](/docs/api-keys/): create and revoke keys
 - [Serilog](/docs/serilog/): one line in Program.cs
-- [Self-hosting](/docs/self-hosting/): run the stack yourself with Docker

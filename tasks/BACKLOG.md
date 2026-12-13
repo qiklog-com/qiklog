@@ -175,6 +175,7 @@ Not planned. Moving one into a slice is a scope change and needs Jamey's yes.
 - Trace id and source language on a log line. Keep the data model open to them
 - Redis and a SignalR backplane, until there is a second replica
 - Team tier, seats, roles, SAML
+- Self-hosting as an enterprise offering. Hidden from the public docs 2026-12-13. The old page is in git history at www/src/content/docs/self-hosting.md
 - CLI sign-in through the browser
 - Moving DNS to Cloudflare. DNS is at GoDaddy today, and docs/TODO.md describes a move that has not happened
 - Mobile and desktop clients, isometric diagrams, new brand work

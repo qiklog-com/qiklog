@@ -8,12 +8,7 @@ API keys protect the **ingest** endpoint so random traffic cannot spam your proj
 
 ## When keys are required
 
-| Environment | Default |
-|-------------|---------|
-| **Local Docker Compose** | Keys optional (`RequireApiKey=false`) — the self-hosting curl works without a key |
-| **Production** | Keys **required** on every `POST /v1/logs` |
-
-If you create keys locally and enable `RequireApiKey`, ingest without a key returns **401**.
+Every `POST /v1/logs` needs a key. Without one you get **401**. [Log links](/docs/log-links/) need no key.
 
 ## Key format
 
@@ -25,31 +20,13 @@ ql_{8-char-prefix}_{secret}
 
 Example shape: `ql_a1b2c3d4_xYz9...` — the full secret is shown **once** at creation.
 
-## Create a key (dashboard)
+## Create a key
 
 Sign in, open **Manage → API keys** at `/manage` on the web app, click **Create API key**, and save the plaintext from the dialog. The key belongs to your organization's workspace; logs sent with it are visible only to you and your organization.
 
-## Create a key (CLI / curl)
-
-With the API running in **Development**:
-
-```bash
-dotnet run --project src/QikLog.Cli -- key create --name "my laptop"
-```
-
-Or call the dev endpoint directly:
-
-```bash
-curl -X POST http://localhost:5080/v1/dev/keys \
-  -H "Content-Type: application/json" \
-  -d '{"name":"ci pipeline"}'
-```
-
-The response includes the plaintext `key`. **Save it now** — it cannot be retrieved later.
-
 ## Use a key on ingest
 
-Hosted API: `https://api.qiklog.com`. Same headers locally when `RequireApiKey` is on. Full JSON contract: [Ingest API](/docs/ingest-api/).
+Hosted API: `https://api.qiklog.com`. Full JSON contract: [Ingest API](/docs/ingest-api/).
 
 ### Authorization header (recommended)
 
