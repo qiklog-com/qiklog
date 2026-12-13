@@ -66,3 +66,7 @@ clients/ios/**/DerivedData/
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/agent-memory-local/
+.claude/worktrees/
+
+# Vercel CLI link (local)
+.vercel/

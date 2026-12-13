@@ -1,0 +1,3 @@
+{
+  "doctor.stacks": "dotnet,docker,make,node@www,docker@www"
+}

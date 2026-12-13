@@ -20,6 +20,9 @@ jobs:
       - name: Pack QikLog.Serilog
         run: dotnet pack src/QikLog.Serilog/QikLog.Serilog.csproj --configuration Release --output artifacts/nuget
 
+      - name: Pack QikLog.Extensions.Logging
+        run: dotnet pack src/QikLog.Extensions.Logging/QikLog.Extensions.Logging.csproj --configuration Release --output artifacts/nuget
+
       - name: NuGet login (OIDC → temp API key)
         uses: NuGet/login@v1
         id: login
