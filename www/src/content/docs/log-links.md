@@ -91,6 +91,10 @@ Read:  curl "$QIKLOG_URL/raw?last=50"
 
 Add `?correlation=` or an `x-correlation-id` header when you send, and the live tail can show just those lines. So can `raw?correlation=...`. See [Trace a request](/docs/tracing/).
 
+### From a .NET app
+
+`builder.Logging.AddQikLog(link)` sends every `ILogger` line. See [Trace a request](/docs/tracing/) for setup.
+
 ## Limits
 
 | Limit | Value |

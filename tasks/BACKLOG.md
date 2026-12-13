@@ -68,8 +68,8 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Serilog sink retries on network errors, 429 and 5xx with backoff and a bounded queue
 - [ ] P1 Serilog sink does not retry 401, 402 or 403, and says why once in SelfLog
 - [ ] P1 Count dropped lines and report the number when sending recovers
-- [ ] P1 QikLog.Extensions.Logging: an ILoggerProvider with the same sending core
-- [ ] P1 Both packages accept a log link alone, with no key. Serilog is built with browser tracing (docs/specs/browser-trace.md)
+- [ ] P1 QikLog.Extensions.Logging: an ILoggerProvider with the same sending core. A first version sends to a log link only, one line per request and no retries (docs/specs/browser-trace.md). Keys, batches and retries are left
+- [ ] P1 Both packages accept a log link alone, with no key. Both are built with browser tracing (docs/specs/browser-trace.md)
 - [ ] P1 Verify the sink against the live API (issue 23)
 - [ ] P2 Flush on shutdown with a time limit
 - [ ] P2 Docs page for each package with a copy and paste example

@@ -21,7 +21,7 @@ Out of scope until asked: mobile/desktop clients in `clients/`, new brand work, 
 
 ## Layout
 
-- `src/QikLog.Core` domain, `QikLog.Api` minimal API + SignalR `LogHub`, `QikLog.Web` Blazor Server dashboard, `QikLog.Cli`, `QikLog.Infrastructure` (Postgres), `QikLog.Serilog` sink (on NuGet).
+- `src/QikLog.Core` domain, `QikLog.Api` minimal API + SignalR `LogHub`, `QikLog.Web` Blazor Server dashboard, `QikLog.Cli`, `QikLog.Infrastructure` (Postgres), `QikLog.Serilog` sink (on NuGet), `QikLog.Extensions.Logging` ILogger provider (log links only, not on NuGet yet).
 - `tests/` xUnit + Shouldly. `QikLog.Smoke.Tests` hit a live deployment and only run with `QIKLOG_SMOKE=1`.
 - `www/` Astro marketing site and end-user docs (Vercel).
 - `packages/browser/` the browser script that adds `x-correlation-id` and logs requests to a log link. Copy changes to `www/public/browser/0.1/`; a test checks they match.
