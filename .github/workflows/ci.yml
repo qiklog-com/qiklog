@@ -77,3 +77,27 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  embed-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: packages/embed/package-lock.json
+
+      - name: Test and build the embed component and its wrappers
+        working-directory: packages/embed
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Check that the bundle served from qiklog.com matches the source
+        run: |
+          node packages/embed/scripts/copy-to-www.mjs
+          git add --intent-to-add www/public/embed
+          git diff --exit-code --stat www/public/embed
