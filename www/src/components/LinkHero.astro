@@ -1,6 +1,7 @@
 ---
-import TerminalFrame from './TerminalFrame.astro';
+import TapeTransport from './TapeTransport.astro';
 import { LINK_TABS, PLACEHOLDER_URL } from '../lib/link-deck';
+import { EXAMPLE_LINES } from '../lib/tape-deck';
 
 /**
  * The hero is the product: one button makes a log link, then the page shows the
@@ -31,64 +32,68 @@ const tabsJson = JSON.stringify(LINK_TABS);
 
   <p class="status" data-status aria-live="polite"></p>
 
-  <div class="work">
-    <div class="work-left">
-      <div class="tabs" role="tablist" aria-label="Language samples">
-        {LINK_TABS.map((tab, i) => (
-          <button
-            type="button"
-            class:list={['tab', { active: i === 0 }]}
-            role="tab"
-            aria-selected={i === 0 ? 'true' : 'false'}
-            data-tab={tab.id}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      <TerminalFrame title="paste this where you would write console.log">
-        <div class="sample-wrap">
-          <button type="button" class="copy" data-copy>Copy</button>
-          <pre class="sample"><code data-sample></code></pre>
-        </div>
-      </TerminalFrame>
-      <div class="actions" data-actions hidden>
-        <button type="button" class="btn btn-ghost test" data-test>Send a test line</button>
-        <a class="open" data-open target="_blank" rel="noopener">Open the tail in its own tab</a>
-      </div>
-      <p class="note" data-note hidden>
-        Anyone with this link can read it, so do not log secrets. It lasts 24 hours and holds 500 lines.
-      </p>
-      <p class="keep" data-keep hidden>
-        That is QikLog. <a href={signUpUrl}>Create a free account</a> for logs that stay private and do not expire.
-      </p>
-    </div>
+  <div class="deck" data-deck data-status="stopped">
+    <TapeTransport />
 
-    <div class="work-right">
-      <div class="tail-stage">
-        <ul class="tail-skeleton" data-skeleton aria-hidden="true">
-          <li class="log-line">
-            <span class="log-ts">14:02:11</span>
-            <span class="log-level is-info">INFO</span>
-            <span class="log-msg">it broke</span>
-          </li>
-          <li class="log-line">
-            <span class="log-ts">14:02:12</span>
-            <span class="log-level is-error">ERROR</span>
-            <span class="log-msg">500 POST /checkout NullReferenceException</span>
-          </li>
-        </ul>
-        <iframe class="tail" data-tail title="Live tail for your log link" hidden></iframe>
+    <div class="windows">
+      <div class="window">
+        <div class="window-bar">
+          <div class="tabs" role="tablist" aria-label="Language samples">
+            {LINK_TABS.map((tab, i) => (
+              <button
+                type="button"
+                class:list={['tab', { active: i === 0 }]}
+                role="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                data-tab={tab.id}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <button type="button" class="copy" data-copy>Copy</button>
+        </div>
+        <pre class="sample"><code data-sample></code></pre>
+        <p class="window-foot" data-paste-hint>Paste this where you would write console.log.</p>
+        <div class="actions window-foot" data-actions hidden>
+          <button type="button" class="btn test" data-test>Send a test line</button>
+          <a class="open" data-open target="_blank" rel="noopener">Open the tail in its own tab</a>
+        </div>
       </div>
-      <p class="tail-note" data-tail-note>Your lines show up here, live.</p>
+
+      <div class="window">
+        <div class="window-bar">
+          <p class="tail-note" data-tail-note>Your lines show up here, live.</p>
+        </div>
+        <div class="tail-stage">
+          <ul class="example" data-example aria-hidden="true">
+            {EXAMPLE_LINES.map((line) => (
+              <li class="example-line is-on" data-example-line>
+                <span class="log-ts">{line.ts}</span>
+                <span class="level-cell"><span class:list={['log-level', `is-${line.level}`]}>{line.level}</span></span>
+                <span class="log-msg">{line.text}</span>
+              </li>
+            ))}
+          </ul>
+          <iframe class="tail" data-tail title="Live tail for your log link" hidden></iframe>
+        </div>
+      </div>
     </div>
   </div>
+
+  <p class="note" data-note hidden>
+    Anyone with this link can read it, so do not log secrets. It lasts 24 hours and holds 500 lines.
+  </p>
+  <p class="keep" data-keep hidden>
+    That is QikLog. <a href={signUpUrl}>Create a free account</a> for logs that stay private and do not expire.
+  </p>
 
   <div id="link-deck-config" hidden data-json={tabsJson}></div>
 </div>
 
 <script>
   import { highlight, langForTab } from '../lib/highlight';
+  import { createTapeDeck } from '../lib/tape-deck';
 
   const STORE_KEY = 'qiklog-link';
 
@@ -113,9 +118,13 @@ const tabsJson = JSON.stringify(LINK_TABS);
   const openLink = q('[data-open]');
   const note = q('[data-note]');
   const keep = q('[data-keep]');
-  const skeleton = q('[data-skeleton]');
+  const pasteHint = q('[data-paste-hint]');
+  const example = q('[data-example]');
   const tail = q('[data-tail]');
   const tailNote = q('[data-tail-note]');
+
+  const deckEl = q('[data-deck]');
+  const deck = deckEl ? createTapeDeck(deckEl) : null;
 
   let activeId = tabs[0]?.id ?? 'curl';
   let link = null;
@@ -159,7 +168,9 @@ const tabsJson = JSON.stringify(LINK_TABS);
       tail.src = `${app}/embed/l/${link.id}`;
       tail.removeAttribute('hidden');
     }
-    skeleton?.setAttribute('hidden', '');
+    example?.setAttribute('hidden', '');
+    pasteHint?.setAttribute('hidden', '');
+    deck?.live();
     if (tailNote) tailNote.textContent = 'This is your link, live. Send it a line.';
     render();
   }
@@ -180,7 +191,9 @@ const tabsJson = JSON.stringify(LINK_TABS);
       tail.setAttribute('hidden', '');
       tail.removeAttribute('src');
     }
-    skeleton?.removeAttribute('hidden');
+    example?.removeAttribute('hidden');
+    pasteHint?.removeAttribute('hidden');
+    deck?.example();
     if (tailNote) tailNote.textContent = 'Your lines show up here, live.';
     setStatus('');
     render();
@@ -217,6 +230,7 @@ const tabsJson = JSON.stringify(LINK_TABS);
   async function sendTestLine() {
     if (!link || !(testBtn instanceof HTMLButtonElement)) return;
     testBtn.disabled = true;
+    deck?.send();
     try {
       // Same text as the sample above, so what lands is what the visitor was shown.
       const res = await fetch(link.url, { method: 'POST', body: 'it broke' });
@@ -262,6 +276,7 @@ const tabsJson = JSON.stringify(LINK_TABS);
   // mention accounts, and not before.
   window.addEventListener('message', (event) => {
     if (!link || event.data?.type !== 'qiklog-log') return;
+    deck?.land();
     keep?.removeAttribute('hidden');
   });
 
@@ -273,6 +288,7 @@ const tabsJson = JSON.stringify(LINK_TABS);
     // Storage is optional.
   }
 
+  if (!link) deck?.example();
   render();
 </script>
 
@@ -342,65 +358,109 @@ const tabsJson = JSON.stringify(LINK_TABS);
     color: var(--ql-ink-caption);
   }
 
-  .work {
+  .deck {
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--ql-ink);
+    color: var(--ql-paper);
+    box-shadow: var(--ql-shadow-panel);
+  }
+
+  .windows {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.5rem 2.25rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 0.75rem;
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .window {
+    display: flex;
+    flex-direction: column;
+    min-height: 18rem;
+    overflow: hidden;
+    border: 1px solid var(--ql-deck-edge);
+    border-radius: 6px;
+    background: var(--ql-deck-well);
+  }
+
+  .window-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.6rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--ql-deck-edge);
   }
 
   .tabs {
     display: flex;
+    align-self: stretch;
     gap: 1.1rem;
-    margin: 0 0 0.65rem;
   }
 
   .tab {
-    padding: 0.2rem 0 0.35rem;
+    padding: 2px 0 0;
     border: 0;
     border-bottom: 2px solid transparent;
     background: transparent;
     font-family: var(--ql-font-mono);
     font-size: 0.85rem;
-    color: var(--ql-ink-caption);
+    color: var(--ql-hairline);
     cursor: pointer;
   }
 
   .tab.active {
-    color: var(--ql-ink);
-    border-bottom-color: var(--ql-rust);
-  }
-
-  .sample-wrap {
-    position: relative;
+    color: var(--ql-paper);
+    border-bottom-color: var(--ql-rust-on-ink);
   }
 
   .copy {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 0.15rem 0.45rem;
-    border: 1px solid var(--ql-hairline);
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--ql-deck-edge);
     border-radius: var(--ql-radius-sm);
     background: transparent;
-    color: var(--ql-ink-caption);
+    color: var(--ql-hairline);
     font-family: var(--ql-font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     cursor: pointer;
+  }
+
+  .copy:hover {
+    color: var(--ql-paper);
+    border-color: var(--ql-deck-dim);
+  }
+
+  .tab:focus-visible,
+  .copy:focus-visible,
+  .test:focus-visible,
+  .open:focus-visible {
+    outline: 2px solid var(--ql-rust-on-ink);
+    outline-offset: 2px;
   }
 
   .sample {
     margin: 0;
-    min-height: 4.5rem;
+    padding: 1rem;
     font-family: var(--ql-font-mono);
-    font-size: 0.82rem;
-    line-height: 1.55;
+    font-size: 0.92rem;
+    line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    padding-right: 3.5rem;
   }
 
-  /* Syntax colors on --ql-ink; each is at least 4.5:1 against it. */
+  .sample code {
+    font: inherit;
+  }
+
+  .window-foot {
+    margin: auto 0 0;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    color: var(--ql-hairline);
+  }
+
+  /* Syntax colors on --ql-ink; the deck well is darker still. */
   .sample :global(.tok-cmd) { color: #f2a65a; font-weight: 600; }
   .sample :global(.tok-flag) { color: #e8875a; }
   .sample :global(.tok-url) { color: #8fd1a6; }
@@ -417,22 +477,26 @@ const tabsJson = JSON.stringify(LINK_TABS);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.1rem;
-    margin: 0.9rem 0 0;
   }
 
   .test {
-    padding: 0.55rem 1rem;
+    padding: 0.5rem 1rem;
     font-size: 0.9rem;
+    background: var(--ql-paper);
+    color: var(--ql-ink);
+  }
+
+  .test:disabled {
+    opacity: 0.7;
   }
 
   .open {
-    font-size: 0.88rem;
-    color: var(--ql-rust);
+    color: var(--ql-rust-on-ink);
   }
 
   .note,
   .keep {
-    margin: 0.85rem 0 0;
+    margin: 0;
     font-size: 0.86rem;
     line-height: 1.5;
     color: var(--ql-ink-caption);
@@ -450,48 +514,80 @@ const tabsJson = JSON.stringify(LINK_TABS);
     color: var(--ql-rust);
   }
 
-  .tail-stage {
-    position: relative;
-    min-height: 18.5rem;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--ql-hairline);
-    box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ql-ink) 55%, transparent);
-    background: var(--ql-ink);
-  }
-
-  .tail-skeleton {
+  .tail-note {
     margin: 0;
-    padding: 1rem;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    opacity: 0.55;
+    font-size: 0.88rem;
+    color: var(--ql-hairline);
   }
 
-  .tail-skeleton[hidden],
+  .tail-stage {
+    display: flex;
+    flex: 1;
+  }
+
+  .example {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0.7rem 0;
+    list-style: none;
+    font-family: var(--ql-font-mono);
+    font-size: 0.84rem;
+  }
+
+  .example[hidden],
   .tail[hidden] {
     display: none;
   }
 
+  .example-line {
+    display: grid;
+    grid-template-columns: auto 3.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.28rem 1rem;
+    line-height: 1.5;
+    visibility: hidden;
+  }
+
+  .example-line .log-msg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .example-line.is-on {
+    visibility: visible;
+  }
+
+  .example-line.is-new {
+    animation: land 900ms ease-out;
+  }
+
+  @keyframes land {
+    from {
+      background: color-mix(in srgb, var(--ql-rust-on-ink) 38%, transparent);
+    }
+    to {
+      background: transparent;
+    }
+  }
+
   .tail {
     display: block;
+    flex: 1;
     width: 100%;
-    min-height: 18.5rem;
     border: 0;
     background: var(--ql-paper);
   }
 
-  .tail-note {
-    margin: 0.7rem 0 0;
-    font-size: 0.85rem;
-    color: var(--ql-ink-caption);
-  }
-
   @media (max-width: 720px) {
-    .work {
-      grid-template-columns: 1fr;
+    .windows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .window:first-child {
+      min-height: 11rem;
     }
 
     .get {
@@ -500,10 +596,19 @@ const tabsJson = JSON.stringify(LINK_TABS);
     }
   }
 
-  @media (max-width: 375px) {
-    .tail-stage,
-    .tail {
-      min-height: 14rem;
+  @media (max-width: 480px) {
+    .example-line .log-ts {
+      display: none;
+    }
+
+    .example-line {
+      grid-template-columns: 3.6rem minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .example-line.is-new {
+      animation: none;
     }
   }
 </style>
