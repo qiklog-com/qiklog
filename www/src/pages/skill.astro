@@ -5,7 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import { skill, skillParts } from '../lib/skill';
 
 const appUrl = (import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081').replace(/\/$/, '');
-const pluginCommands = `/plugin marketplace add qiklog-com/qiklog
+const pluginCommands = `/plugin marketplace add qiklog-com/claude-plugin
 /plugin install qiklog@qiklog`;
 const copyCommands = `curl -LO https://www.qiklog.com${skill.zip}
 unzip ${skill.zipName} -d ~/.claude/skills`;
@@ -81,8 +81,8 @@ unzip ${skill.zipName} -d ~/.claude/skills`;
         </li>
         <li>The server part needs .NET 9 or later.</li>
         <li>
-          The versions of our .NET packages it needs are not on nuget.org yet. Until they are, the skill asks you
-          before it builds them from our public source.
+          The versions of our .NET packages it needs are not on nuget.org yet. Until they are,
+          the skill can only install the browser part.
         </li>
       </ul>
     </section>

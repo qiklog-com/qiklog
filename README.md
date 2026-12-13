@@ -30,7 +30,7 @@ Monitoring suites are for when it is serious. QikLog is for right now.
 
 User docs: [qiklog.com/docs](https://www.qiklog.com/docs/). Plan and positioning: [docs/MARKETING_PLAN.md](docs/MARKETING_PLAN.md).
 
-**Status:** beta. The source is public to read; all rights reserved (see License).
+**Status:** beta. All rights reserved (see License).
 
 ## Console apps (WebView shells)
 
@@ -75,15 +75,10 @@ Docker Compose keeps `QikLog__Ingest__RequireApiKey=false` so the README curl st
 
 ## Claude skill
 
-`plugins/qiklog` is a Claude Code plugin with one skill, which installs QikLog in an ASP.NET
-Core app. People get it from [qiklog.com/skill](https://www.qiklog.com/skill/) or with:
-
-```
-/plugin marketplace add qiklog-com/qiklog
-/plugin install qiklog@qiklog
-```
-
-After a change, raise the version in `SKILL.md` and `plugin.json`, then run `make pack-skill`.
+The skill that installs QikLog in an ASP.NET Core app lives in its own public repository,
+[qiklog-com/claude-plugin](https://github.com/qiklog-com/claude-plugin). After a release there,
+run `make pack-skill SKILL_REPO=path/to/claude-plugin` to update the downloads on
+[qiklog.com/skill](https://www.qiklog.com/skill/).
 
 ## Marketing site (www.qiklog.com)
 

@@ -181,9 +181,10 @@ pack-logging: ## Pack QikLog.Extensions.Logging nupkg into artifacts/nuget (does
 	@dotnet pack $(ROOT)/src/QikLog.Extensions.Logging/QikLog.Extensions.Logging.csproj -c $(CONFIG) -o $(ROOT)/artifacts/nuget
 	$(call ok,nupkg in artifacts/nuget)
 
-pack-skill: ## Package the install-qiklog skill into www/public/skills
+SKILL_REPO ?= ../claude-plugin
+pack-skill: ## Copy the skill from SKILL_REPO (qiklog-com/claude-plugin) into www/public/skills
 	$(call banner,Pack install-qiklog skill)
-	@python3 $(ROOT)/scripts/package-skill.py
+	@python3 $(ROOT)/scripts/package-skill.py $(SKILL_REPO)
 	$(call ok,Downloads in www/public/skills)
 
 uninstall-cli: ## Remove qiklog from PREFIX

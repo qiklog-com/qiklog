@@ -6,23 +6,9 @@ order: 9
 
 The `qiklog` CLI ships and receives logs from your terminal — useful for scripts, CI, live tail, and tailing local files.
 
-## Install / run from source
+## Install
 
-From the repository (requires .NET 9 SDK), install a global `qiklog` on your PATH:
-
-```bash
-make install-cli
-# → ~/.local/bin/qiklog  (override: make install-cli PREFIX=/usr/local/bin)
-qiklog --help
-```
-
-Remove with `make uninstall-cli`. Or run without installing:
-
-```bash
-dotnet run --project src/QikLog.Cli -- --help
-```
-
-Homebrew / Scoop packages are planned later.
+There is no public download yet. Until there is, send lines with [`curl`](/docs/ingest-api/) or [Serilog](/docs/serilog/), and watch them in the [live tail](/docs/live-tail/).
 
 ## Global options
 
@@ -34,7 +20,7 @@ Homebrew / Scoop packages are planned later.
 ## send — one log line
 
 ```bash
-dotnet run --project src/QikLog.Cli -- send \
+qiklog send \
   --source demo \
   --message "deploy finished" \
   --level info
@@ -43,7 +29,7 @@ dotnet run --project src/QikLog.Cli -- send \
 With an API key:
 
 ```bash
-dotnet run --project src/QikLog.Cli -- send \
+qiklog send \
   -s demo -m "deploy finished" \
   --key "$QIKLOG_API_KEY"
 ```
@@ -52,7 +38,7 @@ Against the hosted API (invite beta):
 
 ```bash
 export QIKLOG_API_KEY='ql_…'   # from Manage or an invite
-dotnet run --project src/QikLog.Cli -- send \
+qiklog send \
   --api https://qiklog-api.up.railway.app \
   -s demo -m "hello from the CLI" -l info
 ```
@@ -66,7 +52,7 @@ Exit code `0` on **202 Accepted**; non-zero on failure with stderr details.
 Connects to the same SignalR hub as the browser (`/hubs/logs`), calls `Subscribe` for a source, and prints each `LogReceived` line to stdout:
 
 ```bash
-dotnet run --project src/QikLog.Cli -- watch \
+qiklog watch \
   --source demo \
   --api https://api.qiklog.com \
   --key "$QIKLOG_API_KEY"
@@ -83,7 +69,7 @@ Wrong or missing keys fail with a clear stderr message (exit code `1`), not a hu
 Follows a file like `tail -f` and POSTs each new line:
 
 ```bash
-dotnet run --project src/QikLog.Cli -- tail-file ./app.log --source mybox
+qiklog tail-file ./app.log --source mybox
 ```
 
 Press `Ctrl+C` to stop. Useful for dev boxes and quick demos without changing application code.

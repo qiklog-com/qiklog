@@ -19,30 +19,9 @@ curl -s https://api.nuget.org/v3-flatcontainer/qiklog.serilog/index.json
 
 If a version that fits is listed, run `dotnet add package` with it and go to step 2.
 
-### If it is not on nuget.org yet
-
-Tell the person, and ask before you go on: this builds QikLog's public source on their
-machine, and other machines and CI cannot restore the package until it is published.
-
-Clone outside the project, in a temporary folder. For Serilog, use `QikLog.Serilog` in place
-of `QikLog.Extensions.Logging`:
-
-```bash
-git clone --depth 1 https://github.com/qiklog-com/qiklog "$TMP_DIR/qiklog"
-dotnet pack "$TMP_DIR/qiklog/src/QikLog.Extensions.Logging" -c Release \
-  -p:Version=0.1.1-local -o "$HOME/.qiklog/packages"
-```
-
-The `-local` version keeps this build apart from the published ones. Add the folder as a
-package source for this solution, then install:
-
-```bash
-dotnet new nugetconfig   # only if the solution has no nuget.config
-dotnet nuget add source "$HOME/.qiklog/packages" --name qiklog-local --configfile nuget.config
-dotnet add package QikLog.Extensions.Logging --version 0.1.1-local
-```
-
-If `nuget.config` uses package source mapping, map `QikLog.*` to `qiklog-local`.
+If no version that fits is listed, stop the server and database parts and tell the person
+that the package is not published yet. Do not install a package with a similar name. The
+browser part works without it.
 
 ## 2. Store the link
 
