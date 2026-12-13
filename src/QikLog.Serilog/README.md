@@ -3,20 +3,10 @@
 Serilog sink for [QikLog](https://www.qiklog.com). One line in `Program.cs` POSTs
 to the same ingest endpoint as `qiklog send` and the try-it-now curl.
 
-Package is packed with `make pack-serilog`. Publishing to nuget.org is a separate
-manual step.
-
 ## Install
 
 ```bash
 dotnet add package QikLog.Serilog
-```
-
-Until the package is on nuget.org, add a local source:
-
-```bash
-make pack-serilog
-dotnet add package QikLog.Serilog --source artifacts/nuget
 ```
 
 ## Usage

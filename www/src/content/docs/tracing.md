@@ -13,6 +13,8 @@ ERROR POST /api/checkout threw                             server
       InvalidOperationException: cart was null
 ```
 
+To have Claude make these changes for you, use the [install skill](/skill/).
+
 All three carry the same `x-correlation-id`, a [ULID](https://github.com/ulid/spec) made for that one request. You need a [log link](/docs/log-links/) and an ASP.NET Core app.
 
 ## 1. Browser
@@ -83,7 +85,7 @@ Choose what goes to the link in `appsettings.json`. Your other logs stay as they
 }
 ```
 
-Then put the ID on every line written during the request. Add this first, right after `builder.Build()`, and before `app.UseExceptionHandler()` so errors get the ID too:
+Then put the ID on every line written during the request. Add this first, right after `builder.Build()`, before any other middleware:
 
 ```csharp
 app.Use(async (context, next) =>
@@ -96,7 +98,18 @@ app.Use(async (context, next) =>
     }
 
     using (app.Logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = id }))
-        await next();
+    {
+        try
+        {
+            await next();
+        }
+        catch (Exception ex)
+        {
+            // ASP.NET Core logs this too, but after the ID is gone.
+            app.Logger.LogError(ex, "{Method} {Path} threw", context.Request.Method, context.Request.Path.Value);
+            throw;
+        }
+    }
 });
 ```
 

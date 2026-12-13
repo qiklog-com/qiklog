@@ -72,6 +72,9 @@ jobs:
       - name: Test the browser client and the copy served from qiklog.com
         run: node --test packages/browser/*.test.js
 
+      - name: Check that the skill downloads match their source
+        run: python3 scripts/package-skill.py --check
+
       - name: Install and build marketing site
         working-directory: www
         run: |
