@@ -11,11 +11,11 @@ Priority: P1 blocks the next milestone, P2 belongs in the slice but can slip, P3
 - [x] P1 Merge the plan PR (Jamey)
 - [x] P1 Merge PR 47 (embed tail scrolling), then deploy the web service to Railway by hand (ask)
 - [x] P1 Look at /embed/tail/demo and the log link embed in a browser. PR 47 was only tested in code, and both share its style change
-- [ ] P1 Rebase and merge PR 45 (tail on a phone, local times). It has conflicts. Drop its test-line change if it repeats PR 46
-- [ ] P2 Rebase and merge PR 30 (sign-in keys in Postgres). It has conflicts. Azure needs it, and it should also stop Railway deploys signing people out. Shipping it signs everyone out once (ask)
+- [x] P1 Merge PR 45 (tail on a phone, local times)
+- [x] P2 Merge PR 30 (sign-in keys in Postgres) and deploy it. It signed everyone out once, 2026-12-13
 - [x] P2 Rescue Bill's Azure notes from the git stash (they now live in docs/specs/azure-move.md and Bill's memory). PR 28 edits the same memory file, so expect a conflict there
-- [ ] P2 Merge PR 32 (parked agent-family specs, docs only)
-- [ ] P2 Merge or close PRs 27, 28 and 33. Hold or close PR 31 until slice 7, since the Azure design may shift
+- [x] P2 Merge PR 32 (parked agent-family specs, docs only)
+- [x] P2 Merge PRs 27, 28 and 31. Close PR 33 (dark stage look), kept under the tag archive/stage-polish
 - [x] P2 Point CLAUDE.md at SPEC.md and this file, with Azure after launch
 
 ## Slice 1: first dollar
@@ -91,7 +91,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Uptime check and an error alert that reaches Jamey
 - [ ] P1 Postgres backup, with one restore tried for real
 - [x] P2 Fix the flaky timing tests (PlaygroundBehaviorTests, HomeKeyLeakTests)
-- [ ] P2 Fix a third timing test: the 429 case in SerilogSinkIngestTests failed once on a busy Mac. Likely cause: the rate limit resets on the clock minute, so a slow run can cross into a fresh window
+- [x] P2 Fix a third timing test: the 429 cases failed when a run crossed the clock minute. PR 31 pins the clock
 - [ ] P2 Point make smoke at app.qiklog.com and api.qiklog.com by default
 - [ ] P3 Mask strings that look like API keys before they are stored
 
@@ -120,7 +120,7 @@ Before anything is created:
 
 App changes (Garfield):
 
-- [ ] P1 PR 30 is merged: sign-in keys in Postgres, web /healthz, and an API mode that only runs migrations
+- [x] P1 PR 30 is merged: sign-in keys in Postgres, web /healthz, and an API mode that only runs migrations
 - [ ] P1 Migrations only add, so the old web version survives a rollout
 - [ ] P1 Check that a 5 second API cold start is acceptable for live tail and the .NET packages. If not, keep one API replica running and update the cost
 
@@ -164,6 +164,86 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 - [ ] P2 CLI through Homebrew and as a .NET tool
 - [ ] P3 "Copy for AI" on an error line: the message, its properties and the lines around it
 - [x] P3 Agent skill that wires QikLog into an app (qiklog-com/claude-plugin, downloads at `/skill/`)
+
+## Proposed: a tail that reads like Claude Code
+
+Ideas for Jamey to review, written 2026-12-13. None is scheduled. Moving one into a slice is a scope change (human gate 1). Priority here is the suggested order inside this list: P1 first, P3 last.
+
+The idea: Claude Code's terminal shows one short line per step, folds the detail under it, and opens it on a keypress. QikLog prints every line at full length. A request with 12 SQL calls and an exception should be one line that opens.
+
+```text
+> POST /api/checkout  500  143ms                            01KC..9F2A
+  |- INFO   Charging card for order 1042
+  |- SQL    SELECT Orders ... (3 lines)                12ms
+  |- SQL    SELECT OrderItems ...  x24                 88ms   repeated
+  `- ERROR  NullReferenceException: cart was null
+       at CheckoutService.Pay() CheckoutService.cs:42
+       ... 14 framework frames hidden
+```
+
+What limits it today, checked in the code:
+
+- No stack trace reaches QikLog. The log link senders keep only the exception type and message. The Serilog sink with an API key drops the exception completely.
+- A log link line is cut at 2,048 characters, which is shorter than most stack traces, and a link holds 500 lines.
+- Lines sent with tracing on carry a CorrelationId, so grouping by request needs no new data. The log link senders send no other properties.
+
+### Start here
+
+- [ ] P1 Spec with a mockup (docs/specs/terminal-tail.md), reviewed by Jamey before any code
+- [ ] P1 One-line rows. Long and multi-line messages fold to their first line, with "+14 lines". Click or Enter opens them
+- [ ] P1 Group by request. Lines with the same CorrelationId fold under one row, with method, path, status and time when the browser script sent them. A row with an error in it starts open
+- [ ] P2 Keyboard: j and k to move, Enter to open, Esc to close, / to filter, e for the next error, G to follow live, ? for help
+
+### Stack traces
+
+- [ ] P1 Fix: the Serilog sink with an API key sends the exception type and message, as the log link senders do. Worth doing even if nothing else here is
+- [ ] P1 Send the stack trace. ILogger and Serilog put it in its own field, not in the message, and other senders are unaffected. Needs a size limit of its own and a package release (ask)
+- [ ] P1 Docs warning, since exception text and file paths can hold private data and anyone with a log link can read them
+- [ ] P1 Drill-down: the exception and your first own frame show. Framework frames fold behind "14 framework frames hidden"
+- [ ] P2 Inner and aggregate exceptions as a nested tree, root cause marked
+- [ ] P2 Clean up async noise: show `Pay()` instead of `<Pay>d__7.MoveNext()`
+- [ ] P2 "Same error, 12 times": group by exception type and top own frame, with first and last seen
+- [ ] P2 Open in editor. A setting maps the server's path to your folder, then file and line open in VS Code or Rider
+- [ ] P3 Link a frame to its line on GitHub, when the app sends its repository and commit
+- [ ] P3 Browser errors and JavaScript stack traces, with source maps (browser-trace.md left uncaught errors out)
+
+### SQL
+
+- [ ] P1 Recognize EF Core command lines and show them as SQL: the verb, the table and the time on one line
+- [ ] P1 Drill-down: the whole statement, formatted and colored, with Copy. Parameters stay hidden as EF Core sends them
+- [ ] P1 Flag repeats. The same statement many times in one request shows as "x24, repeated", the usual sign of an N+1 query
+- [ ] P2 Slow queries stand out, past a limit the viewer sets
+- [ ] P2 Request total: "26 queries, 112ms of 143ms in SQL"
+- [ ] P2 From a query, jump to the request that ran it and the lines around it
+- [ ] P3 Show which code ran the query, using EF Core's TagWithCallSite
+- [ ] P3 Copy with EXPLAIN in front, for Postgres. SQL Server needs a different command. QikLog never connects to the database itself
+
+### Terminal feel
+
+- [ ] P2 Live status line at the bottom: connected, lines a second, errors, lines left on the link, time left
+- [ ] P2 A request still running shows a spinner and a running clock, and settles into its status. Needs a start line from the browser script or the middleware
+- [ ] P2 Identical lines in a row collapse to one with a count
+- [ ] P2 Colors from the app's own terminal output (ANSI codes) show as colors, not as `[31m`
+- [ ] P2 JSON inside a message opens as a tree
+- [ ] P2 Open any line to see its properties, and click a value to filter by it. The log link senders have to send properties first
+- [ ] P3 Small timeline for one request: browser, server and SQL as bars. Close to a trace viewer, which SPEC.md rules out, so decide first
+- [ ] P3 Before and after: compare two requests to the same path, for lines, queries and time
+- [ ] P3 Pin a line, and link straight to it
+
+### In a real terminal
+
+- [ ] P1 `qiklog watch <link>` with no key. Today watch needs an API key and prints plain lines
+- [ ] P2 The same folding, colors and keys in `qiklog watch`. Plain text when piped, and NO_COLOR respected. May need a package such as Spectre.Console (ask)
+- [ ] P2 `qiklog watch --errors` and `--request <id>`
+- [ ] P2 `qiklog run -- dotnet run` sends an app's output to a new link, with no code change
+
+### With an AI agent
+
+- [ ] P2 `raw?view=errors`: each error with its stack trace, the SQL before it and its request, in plain text sized for an agent
+- [ ] P2 "Copy for AI" on a whole request. Widens the slice 9 item, which covers one error line
+- [ ] P3 MCP server, so Claude Code can read a link and wait for the next error
+
+Suggested first cut: the spec, one-line rows, grouping by request and the SQL view. They use data QikLog already has, so they need no package release. Stack traces come second because the packages must send them first.
 
 ## Parking lot
 
