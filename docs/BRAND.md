@@ -53,9 +53,6 @@ paper mark rather than the rust one.
 | rust | `#B94700` | The mark, accents, primary actions, eyebrows |
 | hairline | `#D9D3CA` | Rules, borders, dividers |
 
-The landing page tape deck uses shades of ink, set as `--ql-deck-*` in
-`www/src/styles/global.css`, and a lighter rust (`#E8875A`) for small marks on ink.
-
 Muted body text sits at `#5C554D`. Captions and metadata at `#8A8177`. Both are
 derived from ink, not new brand colors.
 

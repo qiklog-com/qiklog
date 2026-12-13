@@ -10,13 +10,6 @@
   --ql-ink-muted: #5c554d;
   --ql-ink-caption: #8a8177;
 
-  /* Tape deck on the landing page. Shades of ink, plus rust light enough to read on it. */
-  --ql-deck-well: #211e1b;
-  --ql-deck-edge: #4a443d;
-  --ql-deck-dim: #8a8177;
-  --ql-deck-tape: #6b4a36;
-  --ql-rust-on-ink: #e8875a;
-
   --ql-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --ql-font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
   --ql-font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
