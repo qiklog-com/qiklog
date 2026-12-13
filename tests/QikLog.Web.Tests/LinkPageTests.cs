@@ -71,6 +71,35 @@ public sealed class LinkPageTests : TestContext
     }
 
     [Fact]
+    public void Given_lines_from_two_requests_When_an_id_is_clicked_Then_only_that_request_shows_until_cleared()
+    {
+        // Given
+        Install(
+            HttpStatusCode.OK,
+            """
+            [{"source":"s","level":"error","message":"GET /cart 500","timestamp":"2026-12-12T20:59:03Z","properties":{"CorrelationId":"01AAAAAAAAAAAAAAAAAAAAAA11"}},
+             {"source":"s","level":"info","message":"SELECT cart","timestamp":"2026-12-12T20:59:03Z","properties":{"CorrelationId":"01AAAAAAAAAAAAAAAAAAAAAA11"}},
+             {"source":"s","level":"info","message":"GET /other 200","timestamp":"2026-12-12T20:59:04Z","properties":{"CorrelationId":"01AAAAAAAAAAAAAAAAAAAAAA22"}},
+             {"source":"s","level":"info","message":"no request","timestamp":"2026-12-12T20:59:05Z"}]
+            """);
+        var cut = RenderComponent<Link>(parameters => parameters.Add(p => p.Id, LinkId));
+        cut.FindAll(".ql-trace-chip").Select(c => c.TextContent).ShouldBe(["AAAA11", "AAAA11", "AAAA22"]);
+
+        // When
+        cut.Find(".ql-trace-chip").Click();
+
+        // Then
+        cut.Find("[data-trace-filter] code").TextContent.ShouldBe("01AAAAAAAAAAAAAAAAAAAAAA11");
+        cut.Markup.ShouldContain("SELECT cart");
+        cut.Markup.ShouldNotContain("GET /other 200");
+        cut.Markup.ShouldNotContain("no request");
+
+        cut.Find(".ql-trace-clear").Click();
+        cut.Markup.ShouldContain("no request");
+        cut.FindAll("[data-trace-filter]").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Given_configured_keys_When_the_link_page_renders_Then_markup_has_no_key()
     {
         // Given: both server credentials are set

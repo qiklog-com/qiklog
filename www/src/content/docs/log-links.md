@@ -89,6 +89,10 @@ Send:  curl "$QIKLOG_URL" -d "checkout: cart was null"
 Read:  curl "$QIKLOG_URL/raw?last=50"
 ```
 
+### Lines that belong together
+
+Add `?correlation=` or an `x-correlation-id` header when you send, and the live tail can show just those lines. So can `raw?correlation=...`. See [Trace a request](/docs/tracing/).
+
 ## Limits
 
 | Limit | Value |
@@ -125,4 +129,5 @@ For logs that only you can read and that do not expire, [create a free account](
 
 - [Quickstart](/docs/quickstart/): from a log link to your own account
 - [Ingest API](/docs/ingest-api/): the keyed endpoint, with structured properties
+- [Trace a request](/docs/tracing/): one ID from browser to server to database
 - [Serilog](/docs/serilog/): send your .NET logs with one line

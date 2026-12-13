@@ -57,8 +57,8 @@ public sealed class LogLinkServiceTests
         var link = await service.CreateAsync(CancellationToken.None);
 
         // When
-        var first = await service.AppendAsync(link.Id, Lines("one", "two"), CancellationToken.None);
-        var second = await service.AppendAsync(link.Id, [new LinkLine(LogLevel.Error, "three")], CancellationToken.None);
+        var first = await service.AppendAsync(link.Id, Lines("one", "two"), null, CancellationToken.None);
+        var second = await service.AppendAsync(link.Id, [new LinkLine(LogLevel.Error, "three")], null, CancellationToken.None);
         var read = await service.ReadAsync(link.Id, 100, CancellationToken.None);
 
         // Then
@@ -81,8 +81,8 @@ public sealed class LogLinkServiceTests
         var link = await service.CreateAsync(CancellationToken.None);
 
         // When
-        var partial = await service.AppendAsync(link.Id, Lines("a", "b", "c", "d"), CancellationToken.None);
-        var full = await service.AppendAsync(link.Id, Lines("e"), CancellationToken.None);
+        var partial = await service.AppendAsync(link.Id, Lines("a", "b", "c", "d"), null, CancellationToken.None);
+        var full = await service.AppendAsync(link.Id, Lines("e"), null, CancellationToken.None);
         var read = await service.ReadAsync(link.Id, 100, CancellationToken.None);
 
         // Then: three stored, the fourth dropped, later sends refused, reading still works
@@ -104,7 +104,7 @@ public sealed class LogLinkServiceTests
         clock.Now = clock.Now.AddHours(24).AddSeconds(1);
 
         // When
-        var append = await service.AppendAsync(link.Id, Lines("late"), CancellationToken.None);
+        var append = await service.AppendAsync(link.Id, Lines("late"), null, CancellationToken.None);
         var read = await service.ReadAsync(link.Id, 100, CancellationToken.None);
 
         // Then
@@ -121,7 +121,7 @@ public sealed class LogLinkServiceTests
         await using var db = CreateDb();
         var service = CreateService(db, new Clock());
 
-        (await service.AppendAsync(id, Lines("x"), CancellationToken.None)).Status.ShouldBe(LogLinkStatus.NotFound);
+        (await service.AppendAsync(id, Lines("x"), null, CancellationToken.None)).Status.ShouldBe(LogLinkStatus.NotFound);
         (await service.ReadAsync(id, 10, CancellationToken.None)).Status.ShouldBe(LogLinkStatus.NotFound);
     }
 
@@ -132,7 +132,7 @@ public sealed class LogLinkServiceTests
         await using var db = CreateDb();
         var service = CreateService(db, new Clock());
         var link = await service.CreateAsync(CancellationToken.None);
-        await service.AppendAsync(link.Id, Lines("mine"), CancellationToken.None);
+        await service.AppendAsync(link.Id, Lines("mine"), null, CancellationToken.None);
         db.LogEntries.Add(new LogEntryEntity
         {
             Source = LogLinkId.SourceFor(link.Id),
@@ -159,10 +159,10 @@ public sealed class LogLinkServiceTests
         var clock = new Clock();
         var service = CreateService(db, clock);
         var old = await service.CreateAsync(CancellationToken.None);
-        await service.AppendAsync(old.Id, Lines("old 1", "old 2"), CancellationToken.None);
+        await service.AppendAsync(old.Id, Lines("old 1", "old 2"), null, CancellationToken.None);
         clock.Now = clock.Now.AddHours(23);
         var fresh = await service.CreateAsync(CancellationToken.None);
-        await service.AppendAsync(fresh.Id, Lines("fresh"), CancellationToken.None);
+        await service.AppendAsync(fresh.Id, Lines("fresh"), null, CancellationToken.None);
         clock.Now = clock.Now.AddHours(2);
 
         // When

@@ -69,6 +69,9 @@ jobs:
           cache: npm
           cache-dependency-path: www/package-lock.json
 
+      - name: Test the browser client and the copy served from qiklog.com
+        run: node --test packages/browser/*.test.js
+
       - name: Install and build marketing site
         working-directory: www
         run: |

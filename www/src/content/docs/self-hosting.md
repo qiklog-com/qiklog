@@ -1,7 +1,7 @@
 ---
 title: Self-hosting
 description: Run the QikLog stack on your own machine with Docker.
-order: 11
+order: 12
 ---
 
 You do not need this to use QikLog: the hosted service at qiklog.com needs no install (see [Quickstart](/docs/quickstart/)). This page is for running the whole stack yourself.

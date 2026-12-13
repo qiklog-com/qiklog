@@ -51,7 +51,7 @@ public sealed class EfLogHistoryService(QikLogDbContext db, ITenantContext tenan
         return rows.Select(ToLogEntry).ToList();
     }
 
-    private static LogEntry ToLogEntry(LogEntryEntity entity)
+    internal static LogEntry ToLogEntry(LogEntryEntity entity)
     {
         IReadOnlyDictionary<string, string>? properties = null;
         if (!string.IsNullOrEmpty(entity.PropertiesJson))

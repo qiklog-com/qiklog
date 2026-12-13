@@ -1,7 +1,7 @@
 ---
 title: Serilog
 description: One-line Serilog sink that POSTs to QikLog ingest.
-order: 7
+order: 8
 ---
 
 Ship logs from a .NET app with one line after the package reference. The sink
@@ -43,6 +43,22 @@ re-queue. Do not treat this sink as a delivery guarantee.
 ```csharp
 Serilog.Debugging.SelfLog.Enable(Console.Error);
 ```
+
+## Send to a log link
+
+No account or key, just the [link](/docs/log-links/):
+
+```csharp
+Log.Logger = new LoggerConfiguration()
+    .Enrich.FromLogContext()
+    .WriteTo.QikLog("https://qiklog.com/l/k7mq2x9d4fab")
+    .CreateLogger();
+```
+
+Anyone with the link can read these lines, so use it while debugging. Lines over 2,048
+characters are shortened, and the sink stops when the link is full or expired. This is
+newer than version 0.1.0. A `CorrelationId` property is kept with the line, which is how
+[tracing a request](/docs/tracing/) works.
 
 ## Next steps
 

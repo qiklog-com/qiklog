@@ -1,7 +1,7 @@
 ---
 title: Manage UI
 description: Create API keys, list sources, and revoke keys in the dashboard at /manage.
-order: 9
+order: 10
 ---
 
 The dashboard includes a **Manage** console for sources and API keys.

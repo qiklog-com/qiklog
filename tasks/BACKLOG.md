@@ -69,7 +69,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Serilog sink does not retry 401, 402 or 403, and says why once in SelfLog
 - [ ] P1 Count dropped lines and report the number when sending recovers
 - [ ] P1 QikLog.Extensions.Logging: an ILoggerProvider with the same sending core
-- [ ] P1 Both packages accept a log link alone, with no key
+- [ ] P1 Both packages accept a log link alone, with no key. Serilog is built with browser tracing (docs/specs/browser-trace.md)
 - [ ] P1 Verify the sink against the live API (issue 23)
 - [ ] P2 Flush on shutdown with a time limit
 - [ ] P2 Docs page for each package with a copy and paste example
@@ -152,7 +152,8 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 
 ## Slice 9: reach
 
-- [ ] P1 Tiny JavaScript client on npm that takes just the link (ask)
+- [ ] P1 Tiny JavaScript client on npm that takes just the link (ask). The client is built in packages/browser and served from qiklog.com. Publishing is what is left
+- [ ] P1 Trace one request from browser to server to database (docs/specs/browser-trace.md). Asked for by Jamey 2026-12-12, built ahead of order
 - [ ] P2 Web component that shows a log link on any site, with React, Vue and Angular wrappers (docs/specs/embed-component.md). Asked for by Jamey 2026-12-12, built ahead of order
 - [ ] P2 Deploy the API to Railway so the component gets pushed lines. Until then it re-reads every 5 seconds (ask)
 - [ ] P2 Publish @qiklog/embed and its wrappers to npm, which also puts them on jsDelivr and unpkg (ask)
