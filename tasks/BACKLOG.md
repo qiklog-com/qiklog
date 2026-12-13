@@ -67,6 +67,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Serilog sink sends real batches
 - [ ] P1 Serilog sink retries on network errors, 429 and 5xx with backoff and a bounded queue
 - [ ] P1 Serilog sink does not retry 401, 402 or 403, and says why once in SelfLog
+- [ ] P1 Fix: the Serilog sink with an API key drops the exception. Send its type and message, as the log link senders do. Needs a new package version (ask)
 - [ ] P1 Count dropped lines and report the number when sending recovers
 - [ ] P1 QikLog.Extensions.Logging: an ILoggerProvider with the same sending core. A first version sends to a log link only, one line per request and no retries (docs/specs/browser-trace.md). Keys, batches and retries are left
 - [ ] P1 Both packages accept a log link alone, with no key. Both are built with browser tracing (docs/specs/browser-trace.md)
@@ -165,9 +166,9 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 - [ ] P3 "Copy for AI" on an error line: the message, its properties and the lines around it
 - [x] P3 Agent skill that wires QikLog into an app (qiklog-com/claude-plugin, downloads at `/skill/`)
 
-## Proposed: a tail that reads like Claude Code
+## After launch: a tail that reads like Claude Code
 
-Ideas for Jamey to review, written 2026-12-13. None is scheduled. Moving one into a slice is a scope change (human gate 1). Priority here is the suggested order inside this list: P1 first, P3 last.
+Written 2026-12-13. Starts after launch (slice 6), so it does not compete with the first dollar and keep this link. Where it falls among slices 7 to 9 is open. Priority here is the order inside this list: P1 first, P3 last.
 
 The idea: Claude Code's terminal shows one short line per step, folds the detail under it, and opens it on a keypress. QikLog prints every line at full length. A request with 12 SQL calls and an exception should be one line that opens.
 
@@ -183,7 +184,7 @@ The idea: Claude Code's terminal shows one short line per step, folds the detail
 
 What limits it today, checked in the code:
 
-- No stack trace reaches QikLog. The log link senders keep only the exception type and message. The Serilog sink with an API key drops the exception completely.
+- No stack trace reaches QikLog. The log link senders keep only the exception type and message. The Serilog sink with an API key drops the exception completely, which slice 4 fixes.
 - A log link line is cut at 2,048 characters, which is shorter than most stack traces, and a link holds 500 lines.
 - Lines sent with tracing on carry a CorrelationId, so grouping by request needs no new data. The log link senders send no other properties.
 
@@ -196,7 +197,6 @@ What limits it today, checked in the code:
 
 ### Stack traces
 
-- [ ] P1 Fix: the Serilog sink with an API key sends the exception type and message, as the log link senders do. Worth doing even if nothing else here is
 - [ ] P1 Send the stack trace. ILogger and Serilog put it in its own field, not in the message, and other senders are unaffected. Needs a size limit of its own and a package release (ask)
 - [ ] P1 Docs warning, since exception text and file paths can hold private data and anyone with a log link can read them
 - [ ] P1 Drill-down: the exception and your first own frame show. Framework frames fold behind "14 framework frames hidden"
@@ -243,7 +243,7 @@ What limits it today, checked in the code:
 - [ ] P2 "Copy for AI" on a whole request. Widens the slice 9 item, which covers one error line
 - [ ] P3 MCP server, so Claude Code can read a link and wait for the next error
 
-Suggested first cut: the spec, one-line rows, grouping by request and the SQL view. They use data QikLog already has, so they need no package release. Stack traces come second because the packages must send them first.
+Order: first the spec, one-line rows, grouping by request and the SQL view. They use data QikLog already has, so they need no package release. Stack traces come second because the packages must send them first.
 
 ## Parking lot
 
