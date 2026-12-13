@@ -13,7 +13,7 @@ ERROR POST /api/checkout threw                             server
       InvalidOperationException: cart was null
 ```
 
-All three carry the same `x-correlation-id`, a [ULID](https://github.com/ulid/spec) made for that one request. You need a [log link](/docs/log-links/) and an ASP.NET Core app that uses Serilog.
+All three carry the same `x-correlation-id`, a [ULID](https://github.com/ulid/spec) made for that one request. You need a [log link](/docs/log-links/) and an ASP.NET Core app.
 
 ## 1. Browser
 
@@ -55,7 +55,52 @@ If your site has a Content Security Policy, add `https://qiklog.com` to `script-
 
 ## 2. Server
 
-Send your Serilog lines to the same link:
+Send your server's lines to the same link. Use the half that matches how your app logs.
+
+### With ILogger
+
+This is what an ASP.NET Core app uses unless you changed it.
+
+```csharp
+builder.Logging.AddQikLog("https://qiklog.com/l/k7mq2x9d4fab");
+```
+
+`QikLog.Extensions.Logging` is not on nuget.org yet. Until it is, run `make pack-logging` in the repo and add it with `--source artifacts/nuget`.
+
+Choose what goes to the link in `appsettings.json`. Your other logs stay as they are:
+
+```json
+{
+  "Logging": {
+    "QikLog": {
+      "LogLevel": {
+        "Default": "Information",
+        "Microsoft": "Warning",
+        "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+      }
+    }
+  }
+}
+```
+
+Then put the ID on every line written during the request. Add this first, right after `builder.Build()`, and before `app.UseExceptionHandler()` so errors get the ID too:
+
+```csharp
+app.Use(async (context, next) =>
+{
+    var id = context.Request.Headers["x-correlation-id"].ToString();
+    if (id.Length is 0 or > 64)
+    {
+        await next();
+        return;
+    }
+
+    using (app.Logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = id }))
+        await next();
+});
+```
+
+### With Serilog
 
 ```csharp
 builder.Host.UseSerilog((context, config) => config
@@ -99,7 +144,7 @@ The ID comes from the browser, so anyone can send any value. Use it to find line
 
 ## 3. Database
 
-Nothing to add. EF Core logs each SQL command while it handles the request, so those lines carry the ID. The second `MinimumLevel.Override` above is what turns them on. EF Core shows parameter values as `?` unless you call `EnableSensitiveDataLogging`, so leave that off.
+Nothing to add. EF Core logs each SQL command while it handles the request, so those lines carry the ID. The `Microsoft.EntityFrameworkCore.Database.Command` level above is what turns them on. EF Core shows parameter values as `?` unless you call `EnableSensitiveDataLogging`, so leave that off.
 
 With Dapper or plain ADO.NET there is no such line. Log one yourself next to the query.
 

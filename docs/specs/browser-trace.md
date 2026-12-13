@@ -1,7 +1,7 @@
 # Spec: trace a request from browser to server to database
 
 Written 2026-12-12. Asked for by Jamey, ahead of slice order. Builds the JavaScript client
-from slice 9 and the "a log link is all you need" part of slice 4, for Serilog only.
+from slice 9 and the "a log link is all you need" part of slice 4, for Serilog and `ILogger`.
 
 ## Problem
 
@@ -15,7 +15,8 @@ One ID per request, carried in the `x-correlation-id` header and shown on every 
 - **Browser.** A script tag that wraps `fetch` and `XMLHttpRequest`, adds the header, and
   sends one line per request to a log link: `GET /api/cart 500 43ms`.
 - **Server.** Middleware the app pastes in (documented, not a package) puts the header in
-  the Serilog log context. `WriteTo.QikLog(link)` sends lines to a log link.
+  the Serilog log context or the `ILogger` scope. `WriteTo.QikLog(link)` and
+  `builder.Logging.AddQikLog(link)` send lines to a log link.
 - **Database.** EF Core logs its SQL inside the same request, so those lines carry the same
   ID with no extra code.
 - **QikLog.** Log links accept and store the ID. The live tail shows it and filters by it.
@@ -26,7 +27,8 @@ One ID per request, carried in the `x-correlation-id` header and shown on every 
 - OpenTelemetry. It records spans, which need a trace viewer, and SPEC.md parks it.
 - The ID inside the database itself (a SQL comment or session setting). It makes each
   query's text unique, which defeats prepared statements.
-- An ASP.NET Core package, `ILogger` provider, batching and retries (slice 4).
+- An ASP.NET Core middleware package, sending with an API key from `ILogger`, batching and
+  retries (slice 4).
 - Uncaught browser errors, console capture, publishing to npm or NuGet (ask).
 
 ## Rules
@@ -60,4 +62,7 @@ One ID per request, carried in the `x-correlation-id` header and shown on every 
 8. Live viewers receive the ID. The tail filters to one request and back.
 9. The Serilog sink takes only a link, keeps multi-line SQL as one line, shortens lines over
    the limit, and stops when the link is gone.
-10. A sample app shows browser, server and SQL lines under one ID.
+10. `AddQikLog` takes only a link, sends in order in the background, reads `CorrelationId`
+    from the scope, has its own log levels, never holds up the app, and says once on stderr
+    when something goes wrong.
+11. A sample app shows browser, server and SQL lines under one ID.
