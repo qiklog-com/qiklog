@@ -13,13 +13,6 @@ POSTs to the same `POST /v1/logs` contract as `qiklog send` and the try-it-now c
 dotnet add package QikLog.Serilog
 ```
 
-Until the package is on nuget.org, pack from this repo:
-
-```bash
-make pack-serilog
-dotnet add package QikLog.Serilog --source artifacts/nuget
-```
-
 ## One line
 
 ```csharp
@@ -56,8 +49,8 @@ Log.Logger = new LoggerConfiguration()
 ```
 
 Anyone with the link can read these lines, so use it while debugging. Lines over 2,048
-characters are shortened, and the sink stops when the link is full or expired. This is
-newer than version 0.1.0. A `CorrelationId` property is kept with the line, which is how
+characters are shortened, and the sink stops when the link is full or expired. This needs
+version 0.2.0 or later. A `CorrelationId` property is kept with the line, which is how
 [tracing a request](/docs/tracing/) works.
 
 ## Next steps

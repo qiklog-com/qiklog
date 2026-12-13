@@ -45,5 +45,5 @@ Log.Logger = new LoggerConfiguration()
 
 Anyone with the link can read these lines, so use it while debugging. Lines over 2,048
 characters are shortened, and the sink stops when the link is full or expired. This is
-newer than version 0.1.0. A `CorrelationId` property is kept with the line, which is how
+new in version 0.2.0. A `CorrelationId` property is kept with the line, which is how
 [tracing a request](https://qiklog.com/docs/tracing/) works.

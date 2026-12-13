@@ -63,11 +63,13 @@ Send your server's lines to the same link. Use the half that matches how your ap
 
 This is what an ASP.NET Core app uses unless you changed it.
 
+```bash
+dotnet add package QikLog.Extensions.Logging
+```
+
 ```csharp
 builder.Logging.AddQikLog("https://qiklog.com/l/k7mq2x9d4fab");
 ```
-
-`QikLog.Extensions.Logging` is not on nuget.org yet. Until it is, run `make pack-logging` in the repo and add it with `--source artifacts/nuget`.
 
 Choose what goes to the link in `appsettings.json`. Your other logs stay as they are:
 
@@ -123,7 +125,7 @@ builder.Host.UseSerilog((context, config) => config
     .WriteTo.QikLog("https://qiklog.com/l/k7mq2x9d4fab"));
 ```
 
-`WriteTo.QikLog(link)` is newer than version 0.1.0 of the package. Until the next version is on nuget.org, [pack it from the repo](/docs/serilog/).
+`WriteTo.QikLog(link)` needs version 0.2.0 or later of [`QikLog.Serilog`](/docs/serilog/).
 
 Then put the ID on every line written during the request. Add this first, right after `builder.Build()`:
 
