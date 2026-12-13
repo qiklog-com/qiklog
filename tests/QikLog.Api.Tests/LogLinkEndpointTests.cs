@@ -308,7 +308,7 @@ public sealed class LogLinkEndpointTests : IAsyncLifetime
 
         // When
         await SendAsync(other.Id, "for someone else");
-        await SendAsync(mine.Id, "for me");
+        await _client.PostAsync($"/l/{mine.Id}?correlation=req-live", new StringContent("for me"));
         await gotMine.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // Then
@@ -316,6 +316,7 @@ public sealed class LogLinkEndpointTests : IAsyncLifetime
         {
             received.ShouldHaveSingleItem().Message.ShouldBe("for me");
             received[0].Source.ShouldBe(LogLinkId.SourceFor(mine.Id));
+            CorrelationId.Of(received[0]).ShouldBe("req-live");
         }
 
         await connection.DisposeAsync();
@@ -338,6 +339,46 @@ public sealed class LogLinkEndpointTests : IAsyncLifetime
         (await db.LogLinks.Select(l => l.Id).ToListAsync()).ShouldBe([fresh.Id]);
         (await db.LogEntries.CountAsync()).ShouldBe(0);
         (await _client.GetAsync($"/l/{old.Id}/raw")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Given_lines_from_two_requests_When_read_by_correlation_Then_only_that_request_is_shown()
+    {
+        // Given: a browser sends the ID in the query, a server sends it as a header
+        var link = await CreateLinkAsync();
+        await _client.PostAsync($"/l/{link.Id}?correlation=req-1&level=error", new StringContent("GET /cart 500 43ms"));
+        var fromServer = new HttpRequestMessage(HttpMethod.Post, $"/l/{link.Id}") { Content = new StringContent("cart was null\nSELECT 1") };
+        fromServer.Headers.Add("x-correlation-id", "req-1");
+        await _client.SendAsync(fromServer);
+        await _client.PostAsync($"/l/{link.Id}?correlation=req-2", new StringContent("GET /other 200 9ms"));
+        await SendAsync(link.Id, "no request");
+
+        // When
+        var lines = await _client.GetFromJsonAsync<List<LogEntry>>($"/l/{link.Id}/lines?correlation=req-1", JsonOptions);
+        var newest = await _client.GetStringAsync($"/l/{link.Id}/raw?correlation=req-1&last=1");
+        var all = await _client.GetStringAsync($"/l/{link.Id}/raw");
+
+        // Then
+        lines!.Select(l => l.Message).ShouldBe(["GET /cart 500 43ms", "cart was null", "SELECT 1"]);
+        lines!.ShouldAllBe(l => CorrelationId.Of(l) == "req-1");
+        newest.ShouldEndWith("INFO  SELECT 1 correlation=req-1\n");
+        newest.Count(c => c == '\n').ShouldBe(1);
+        all.ShouldContain("GET /other 200 9ms correlation=req-2\n");
+        all.ShouldEndWith("INFO  no request\n");
+    }
+
+    [Fact]
+    public async Task Given_a_malformed_correlation_id_When_a_line_is_sent_Then_the_line_is_kept_without_it()
+    {
+        // Given
+        var link = await CreateLinkAsync();
+
+        // When
+        var send = await _client.PostAsync($"/l/{link.Id}?correlation=a%0AERROR%20forged", new StringContent("real line"));
+
+        // Then
+        send.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        (await _client.GetStringAsync($"/l/{link.Id}/raw")).ShouldEndWith("INFO  real line\n");
     }
 
     private async Task<CreatedLink> CreateLinkAsync()

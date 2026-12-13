@@ -23,6 +23,7 @@ internal static class LinkEndpoints
     public const string CorsPolicy = "QikLogLinks";
 
     private const int DefaultReadLimit = 100;
+    private const int MaxReadLimit = 500;
     private const int SweepBatch = 10;
 
     public static IEndpointRouteBuilder MapQikLogLinks(this IEndpointRouteBuilder app)
@@ -45,7 +46,8 @@ internal static class LinkEndpoints
                 OpenApiTags.Links,
                 "Send a line to a log link",
                 "The request body is the line, as plain text. JSON with a `message` field also works. " +
-                "A multi-line body becomes one line each.")
+                "A multi-line body becomes one line each. The `correlation` query value, or an " +
+                "`x-correlation-id` header, ties the lines to one request.")
             .Produces<LogLinkAccepted>(StatusCodes.Status202Accepted)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status402PaymentRequired)
@@ -67,7 +69,8 @@ internal static class LinkEndpoints
             .WithOpenApiMetadata(
                 OpenApiTags.Links,
                 "Read a log link as text",
-                "The newest lines, oldest first, one per line. `last` sets how many (default 100, max 500).");
+                "The newest lines, oldest first, one per line. `last` sets how many (default 100, max 500). " +
+                "`correlation` shows only the lines of one request.");
 
         app.MapGet("/l/{id}/lines", LinesAsync)
             .WithName("ReadLogLinkLines")
@@ -75,7 +78,8 @@ internal static class LinkEndpoints
             .WithOpenApiMetadata(
                 OpenApiTags.Links,
                 "Read a log link as JSON",
-                "The newest lines, oldest first, in the same shape as source history.")
+                "The newest lines, oldest first, in the same shape as source history. " +
+                "`correlation` shows only the lines of one request.")
             .Produces<IReadOnlyList<LogEntry>>(StatusCodes.Status200OK);
 
         return app;
@@ -113,6 +117,7 @@ internal static class LinkEndpoints
     private static async Task<IResult> AppendAsync(
         string id,
         string? level,
+        string? correlation,
         HttpContext http,
         ILogLinkService links,
         IHubContext<LogHub> hub,
@@ -148,7 +153,10 @@ internal static class LinkEndpoints
                 return Error(StatusCodes.Status413PayloadTooLarge, $"at most {limits.MaxLinesPerRequest} lines in one request");
         }
 
-        var result = await links.AppendAsync(id, parsed.Lines, ct);
+        // Browsers send the query value, which needs no CORS preflight. Servers can send the header.
+        var correlationId = CorrelationId.Normalize(correlation)
+            ?? CorrelationId.Normalize(http.Request.Headers[CorrelationId.HeaderName].ToString());
+        var result = await links.AppendAsync(id, parsed.Lines, correlationId, ct);
         switch (result.Status)
         {
             case LogLinkStatus.NotFound:
@@ -176,6 +184,7 @@ internal static class LinkEndpoints
     private static async Task<IResult> ReadOrRedirectAsync(
         string id,
         int? last,
+        string? correlation,
         HttpContext http,
         ILogLinkService links,
         IOptions<LogLinkOptions> options,
@@ -185,16 +194,17 @@ internal static class LinkEndpoints
         if (!string.IsNullOrEmpty(webBase) && LogLinkId.IsValid(id) && WantsHtml(http.Request))
             return Results.Redirect($"{webBase}/l/{id}");
 
-        return await RawAsync(id, last, links, ct);
+        return await RawAsync(id, last, correlation, links, ct);
     }
 
     private static async Task<IResult> RawAsync(
         string id,
         int? last,
+        string? correlation,
         ILogLinkService links,
         CancellationToken ct)
     {
-        var result = await links.ReadAsync(id, last ?? DefaultReadLimit, ct);
+        var result = await ReadAsync(links, id, last, correlation, ct);
         if (result.Status == LogLinkStatus.NotFound)
             return NotFound();
         if (result.Status == LogLinkStatus.Expired)
@@ -207,8 +217,10 @@ internal static class LinkEndpoints
                 .Append(' ')
                 .Append(LevelLabel(entry.Level).PadRight(5))
                 .Append(' ')
-                .Append(entry.Message)
-                .Append('\n');
+                .Append(entry.Message);
+            if (CorrelationId.Of(entry) is { } correlationId)
+                text.Append(" correlation=").Append(correlationId);
+            text.Append('\n');
         }
 
         return Results.Text(text.ToString(), "text/plain", Encoding.UTF8);
@@ -217,16 +229,38 @@ internal static class LinkEndpoints
     private static async Task<IResult> LinesAsync(
         string id,
         int? limit,
+        string? correlation,
         ILogLinkService links,
         CancellationToken ct)
     {
-        var result = await links.ReadAsync(id, limit ?? DefaultReadLimit, ct);
+        var result = await ReadAsync(links, id, limit, correlation, ct);
         return result.Status switch
         {
             LogLinkStatus.NotFound => NotFound(),
             LogLinkStatus.Expired => Expired(),
             _ => Results.Ok(result.Entries)
         };
+    }
+
+    /// <summary>The newest lines, or the newest lines of one request when an ID is given.</summary>
+    private static async Task<LogLinkReadResult> ReadAsync(
+        ILogLinkService links,
+        string id,
+        int? limit,
+        string? correlation,
+        CancellationToken ct)
+    {
+        var wanted = limit ?? DefaultReadLimit;
+        if (string.IsNullOrWhiteSpace(correlation))
+            return await links.ReadAsync(id, wanted, ct);
+
+        // A link holds at most a few hundred lines, so filter after reading them all.
+        var result = await links.ReadAsync(id, MaxReadLimit, ct);
+        var lines = result.Entries
+            .Where(entry => string.Equals(CorrelationId.Of(entry), correlation.Trim(), StringComparison.Ordinal))
+            .TakeLast(Math.Clamp(wanted, 1, MaxReadLimit))
+            .ToList();
+        return result with { Entries = lines };
     }
 
     /// <summary>Reads the body as text, or null when it is longer than <paramref name="maxChars"/>.</summary>
