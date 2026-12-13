@@ -1,0 +1,121 @@
+using System.Net.Http.Json;
+using System.Text;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR.Client;
+using QikLog.Core;
+using QikLog.Core.Links;
+using Shouldly;
+using Xunit;
+
+namespace QikLog.Api.Tests;
+
+/// <summary>
+/// Scenarios from docs/specs/embed-component.md for the anonymous link stream.
+/// The host runs with auth enforcement on.
+/// </summary>
+public sealed class LinkHubTests : IAsyncLifetime
+{
+    private readonly QikLogApiWebApplicationFactory _factory = new();
+    private HttpClient _client = null!;
+
+    public Task InitializeAsync()
+    {
+        _client = _factory.CreateClient();
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync() => await _factory.DisposeAsync();
+
+    [Fact]
+    public async Task Given_no_credential_When_a_page_watches_a_link_Then_it_receives_only_that_links_lines()
+    {
+        // Given
+        var mine = await CreateLinkAsync();
+        var other = await CreateLinkAsync();
+        var received = new List<string>();
+        var gotMine = new TaskCompletionSource<LogEntry>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var connection = Connect();
+        connection.On<LogEntry>("LogReceived", entry =>
+        {
+            lock (received)
+                received.Add(entry.Message);
+            if (entry.Message == "for me")
+                gotMine.TrySetResult(entry);
+        });
+        await connection.StartAsync();
+        await connection.InvokeAsync("SubscribeLink", mine);
+
+        // When
+        await SendAsync(other, "for someone else");
+        await SendAsync(mine, "for me");
+        var entry = await gotMine.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Then
+        entry.Source.ShouldBe(LogLinkId.SourceFor(mine));
+        lock (received)
+            received.ShouldBe(["for me"]);
+    }
+
+    [Theory]
+    [InlineData("demo")]
+    [InlineData("source:demo")]
+    [InlineData("tenant:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:source:demo")]
+    [InlineData("")]
+    public async Task Given_no_credential_When_anything_but_a_link_id_is_asked_for_Then_it_is_refused(string id)
+    {
+        // Given
+        await using var connection = Connect();
+        await connection.StartAsync();
+
+        // When / Then
+        await Should.ThrowAsync<HubException>(() => connection.InvokeAsync("SubscribeLink", id));
+    }
+
+    [Fact]
+    public async Task Given_no_credential_When_the_tenant_subscribe_is_called_Then_the_method_does_not_exist()
+    {
+        // Given
+        await using var connection = Connect();
+        await connection.StartAsync();
+
+        // When / Then: tenant sources are only on the authenticated hub
+        await Should.ThrowAsync<HubException>(() => connection.InvokeAsync("Subscribe", "demo"));
+    }
+
+    [Fact]
+    public async Task Given_a_watched_link_When_the_same_connection_asks_for_another_Then_it_is_refused()
+    {
+        // Given
+        var first = await CreateLinkAsync();
+        var second = await CreateLinkAsync();
+        await using var connection = Connect();
+        await connection.StartAsync();
+        await connection.InvokeAsync("SubscribeLink", first);
+
+        // When / Then
+        await Should.ThrowAsync<HubException>(() => connection.InvokeAsync("SubscribeLink", second));
+    }
+
+    private HubConnection Connect() =>
+        new HubConnectionBuilder()
+            .WithUrl("http://localhost/hubs/links", options =>
+            {
+                options.SkipNegotiation = true;
+                options.Transports = HttpTransportType.WebSockets;
+                options.WebSocketFactory = async (context, ct) =>
+                    await _factory.Server.CreateWebSocketClient().ConnectAsync(context.Uri, ct);
+            })
+            .Build();
+
+    private async Task<string> CreateLinkAsync()
+    {
+        var response = await _client.PostAsync("/l", null);
+        return (await response.Content.ReadFromJsonAsync<CreatedLink>())!.Id;
+    }
+
+    private Task<HttpResponseMessage> SendAsync(string id, string line) =>
+        _client.PostAsync($"/l/{id}", new StringContent(line, Encoding.UTF8, "text/plain"));
+
+    private sealed record CreatedLink(string Id);
+}

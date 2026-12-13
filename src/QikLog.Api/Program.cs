@@ -1,6 +1,7 @@
 using QikLog.Api;
 using QikLog.Api.Observability;
 using QikLog.Api.OpenApi;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,8 @@ using CoreLogLevel = QikLog.Core.LogLevel;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR()
+    .AddHubOptions<LinkHub>(options => options.MaximumReceiveMessageSize = LinkHub.MaxMessageBytes);
 builder.Services.AddQikLogPersistence(builder.Configuration, builder.Environment);
 builder.Services.AddQikLogJwtAuth(builder.Configuration, builder.Environment);
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -230,6 +232,8 @@ app.MapGet("/v1/sources/{source}/logs", async (
 .ProducesProblem(StatusCodes.Status403Forbidden);
 
 app.MapHub<LogHub>("/hubs/logs");
+// WebSockets only: no CORS negotiate from other sites, and no sticky sessions needed.
+app.MapHub<LinkHub>(LinkHub.Path, options => options.Transports = HttpTransportType.WebSockets);
 app.MapQikLogObservability();
 
 app.Run();

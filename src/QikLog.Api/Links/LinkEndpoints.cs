@@ -116,6 +116,7 @@ internal static class LinkEndpoints
         HttpContext http,
         ILogLinkService links,
         IHubContext<LogHub> hub,
+        IHubContext<LinkHub> linkHub,
         IOptions<LogLinkOptions> options,
         CancellationToken ct)
     {
@@ -166,6 +167,7 @@ internal static class LinkEndpoints
         {
             QikLogMetrics.LogsIngested.Inc();
             await hub.Clients.Group(group).SendAsync("LogReceived", entry, ct);
+            await linkHub.Clients.Group(group).SendAsync("LogReceived", entry, ct);
         }
 
         return Results.Json(
