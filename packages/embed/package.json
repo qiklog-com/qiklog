@@ -1,0 +1,10 @@
+{
+  "name": "qiklog-embed-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["core", "react", "vue", "angular"],
+  "scripts": {
+    "build": "npm run build -w core && npm run build -w react && npm run build -w vue && npm run build -w angular",
+    "test": "npm run test -w core"
+  }
+}

@@ -285,6 +285,12 @@ azure: azure-setup azure-deploy ## Full Azure path: infra then deploy
 
 # ── Marketing site (www/) ─────────────────────────────────────────────────────
 WWW_DIR := $(ROOT)/www
+.PHONY: embed
+embed: ## Build <qiklog-tail> and refresh the copy qiklog.com serves
+	$(call banner,embed build)
+	@cd $(ROOT)/packages/embed && npm ci && npm test && npm run build && node scripts/copy-to-www.mjs
+	$(call ok,embed built → www/public/embed/)
+
 .PHONY: www-install www-dev www-build www-docker
 www-install: ## npm install in www/
 	$(call banner,www install)
