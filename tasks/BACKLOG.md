@@ -8,9 +8,9 @@ Priority: P1 blocks the next milestone, P2 belongs in the slice but can slip, P3
 
 - [x] P1 Jamey decides the Azure order, retention and launch date (2026-12-12)
 - [ ] P2 Jamey answers the two open questions left in SPEC.md
-- [ ] P1 Merge the plan PR (Jamey)
-- [ ] P1 Merge PR 47 (embed tail scrolling), then deploy the web service to Railway by hand (ask)
-- [ ] P1 Look at /embed/tail/demo and the log link embed in a browser. PR 47 was only tested in code, and both share its style change
+- [x] P1 Merge the plan PR (Jamey)
+- [x] P1 Merge PR 47 (embed tail scrolling), then deploy the web service to Railway by hand (ask)
+- [x] P1 Look at /embed/tail/demo and the log link embed in a browser. PR 47 was only tested in code, and both share its style change
 - [ ] P1 Rebase and merge PR 45 (tail on a phone, local times). It has conflicts. Drop its test-line change if it repeats PR 46
 - [ ] P2 Rebase and merge PR 30 (sign-in keys in Postgres). It has conflicts. Azure needs it, and it should also stop Railway deploys signing people out. Shipping it signs everyone out once (ask)
 - [x] P2 Rescue Bill's Azure notes from the git stash (they now live in docs/specs/azure-move.md and Bill's memory). PR 28 edits the same memory file, so expect a conflict there
@@ -90,7 +90,8 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Merge to main deploys the API and web app to Railway, then runs make smoke. Today both are deployed by hand from ~/dev/qiklog-deploy (ask, changes production deploys)
 - [ ] P1 Uptime check and an error alert that reaches Jamey
 - [ ] P1 Postgres backup, with one restore tried for real
-- [ ] P2 Fix the flaky timing tests (PlaygroundBehaviorTests, HomeKeyLeakTests)
+- [x] P2 Fix the flaky timing tests (PlaygroundBehaviorTests, HomeKeyLeakTests)
+- [ ] P2 Fix a third timing test: the 429 case in SerilogSinkIngestTests failed once on a busy Mac. Likely cause: the rate limit resets on the clock minute, so a slow run can cross into a fresh window
 - [ ] P2 Point make smoke at app.qiklog.com and api.qiklog.com by default
 - [ ] P3 Mask strings that look like API keys before they are stored
 
