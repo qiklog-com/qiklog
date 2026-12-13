@@ -25,6 +25,7 @@ Out of scope until asked: mobile/desktop clients in `clients/`, new brand work, 
 - `tests/` xUnit + Shouldly. `QikLog.Smoke.Tests` hit a live deployment and only run with `QIKLOG_SMOKE=1`.
 - `www/` Astro marketing site and end-user docs (Vercel).
 - `packages/browser/` the browser script that adds `x-correlation-id` and logs requests to a log link. Copy changes to `www/public/browser/0.1/`; a test checks they match.
+- `packages/embed/` the `<qiklog-tail>` web component (Stencil) and its React, Vue and Angular wrappers. `make embed` rebuilds the copy served from `www/public/embed/`.
 - `scripts/` + `Makefile` deploy and dev tooling. `docs/` internal docs.
 
 ## Commands

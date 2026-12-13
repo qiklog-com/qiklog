@@ -77,6 +77,8 @@ curl "https://qiklog.com/l/k7mq2x9d4fab/raw?last=20"
 
 `last` is how many lines to return, newest at the bottom (default 100, max 500).
 
+To show it on your own page, [embed it](/docs/embed/) with one HTML tag.
+
 ### For coding agents
 
 An agent that is debugging deployed code cannot open a dashboard, but it can use curl. Put this in `CLAUDE.md` or `.cursor/rules`:

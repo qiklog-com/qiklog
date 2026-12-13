@@ -8,9 +8,9 @@ Priority: P1 blocks the next milestone, P2 belongs in the slice but can slip, P3
 
 - [x] P1 Jamey decides the Azure order, retention and launch date (2026-12-12)
 - [ ] P2 Jamey answers the two open questions left in SPEC.md
-- [ ] P1 Merge the plan PR (Jamey)
-- [ ] P1 Merge PR 47 (embed tail scrolling), then deploy the web service to Railway by hand (ask)
-- [ ] P1 Look at /embed/tail/demo and the log link embed in a browser. PR 47 was only tested in code, and both share its style change
+- [x] P1 Merge the plan PR (Jamey)
+- [x] P1 Merge PR 47 (embed tail scrolling), then deploy the web service to Railway by hand (ask)
+- [x] P1 Look at /embed/tail/demo and the log link embed in a browser. PR 47 was only tested in code, and both share its style change
 - [ ] P1 Rebase and merge PR 45 (tail on a phone, local times). It has conflicts. Drop its test-line change if it repeats PR 46
 - [ ] P2 Rebase and merge PR 30 (sign-in keys in Postgres). It has conflicts. Azure needs it, and it should also stop Railway deploys signing people out. Shipping it signs everyone out once (ask)
 - [x] P2 Rescue Bill's Azure notes from the git stash (they now live in docs/specs/azure-move.md and Bill's memory). PR 28 edits the same memory file, so expect a conflict there
@@ -38,7 +38,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Migration for link ownership, additive only
 - [ ] P1 Claim endpoint: signed in, link still live, first claim wins
 - [ ] P1 The claim survives sign-up, so "Keep this link" returns to the same link, now kept
-- [ ] P1 Reads go private on every path: page, embed, plain text, JSON and the SignalR hub
+- [ ] P1 Reads go private on every path: page, embed, plain text, JSON and both SignalR hubs (/hubs/logs and the anonymous /hubs/links)
 - [ ] P1 Viewers already watching lose access when the link is kept, unless they own it
 - [ ] P1 Kept links skip the 24-hour expiry, the 500-line cap and the purge job
 - [ ] P1 Lines sent after keeping count against the plan. Earlier lines do not
@@ -90,7 +90,8 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Merge to main deploys the API and web app to Railway, then runs make smoke. Today both are deployed by hand from ~/dev/qiklog-deploy (ask, changes production deploys)
 - [ ] P1 Uptime check and an error alert that reaches Jamey
 - [ ] P1 Postgres backup, with one restore tried for real
-- [ ] P2 Fix the flaky timing tests (PlaygroundBehaviorTests, HomeKeyLeakTests)
+- [x] P2 Fix the flaky timing tests (PlaygroundBehaviorTests, HomeKeyLeakTests)
+- [ ] P2 Fix a third timing test: the 429 case in SerilogSinkIngestTests failed once on a busy Mac. Likely cause: the rate limit resets on the clock minute, so a slow run can cross into a fresh window
 - [ ] P2 Point make smoke at app.qiklog.com and api.qiklog.com by default
 - [ ] P3 Mask strings that look like API keys before they are stored
 
@@ -153,6 +154,10 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 
 - [ ] P1 Tiny JavaScript client on npm that takes just the link (ask). The client is built in packages/browser and served from qiklog.com. Publishing is what is left
 - [ ] P1 Trace one request from browser to server to database (docs/specs/browser-trace.md). Asked for by Jamey 2026-12-12, built ahead of order
+- [ ] P2 Web component that shows a log link on any site, with React, Vue and Angular wrappers (docs/specs/embed-component.md). Asked for by Jamey 2026-12-12, built ahead of order
+- [ ] P2 Deploy the API to Railway so the component gets pushed lines. Until then it re-reads every 5 seconds (ask)
+- [ ] P2 Publish @qiklog/embed and its wrappers to npm, which also puts them on jsDelivr and unpkg (ask)
+- [ ] P2 Let the component show a kept link through the read-only view below, so an embed can outlive 24 hours and its address cannot be used to send
 - [ ] P1 Coding-agent page: the snippet for CLAUDE.md and Cursor rules, using the plain text read
 - [ ] P2 Share a read-only view of a kept link, with an end date
 - [ ] P2 Pain pages, one per search a stuck developer types
