@@ -27,7 +27,8 @@ log on their own page has nothing to paste.
 
 1. The existing hub, `/hubs/logs`, is unchanged and still needs a credential.
 2. `/hubs/links` can only join link groups, one link per connection, over WebSockets only,
-   with 1 KB messages. It does not change who can read a link: `GET /l/{id}/lines` already
+   with 1 KB messages. The link must exist, and one address can hold 100 connections
+   (`QikLog:Links:ConnectionsPerIp`). It does not change who can read a link: `GET /l/{id}/lines` already
    answers anyone who has the id.
 3. History comes from `GET /l/{id}/lines`. After that, lines are pushed. If push is not
    available, the component re-reads every 5 seconds and tries push again every 30.

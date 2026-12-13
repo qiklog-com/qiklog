@@ -29,7 +29,7 @@ The link is in your page's source, so **everyone who can open the page has it**.
 | `label` | The name in the header | `log` |
 | `theme` | `dark`, `light`, or `auto` to follow the visitor's system | `dark` |
 | `max-lines` | Lines to keep on screen, up to 500 | `500` |
-| `api-url` | Where to read from, when you [host QikLog yourself](/docs/self-hosting/) and the link is on another address | the link's own address |
+| `api-url` | Where to read from, when you [host QikLog yourself](/docs/self-hosting/) and the API is not at the link's address | `https://api.qiklog.com` for qiklog.com links, otherwise the link's own address |
 
 ## Styling
 
@@ -60,7 +60,7 @@ document.querySelector("qiklog-tail").addEventListener("qiklogLine", (event) => 
 
 ## React, Vue and Angular
 
-The tag works in all three today: load the script in your page, then use `<qiklog-tail>` in a template. Vue and Angular need to be told it is a custom element (`compilerOptions.isCustomElement` in Vue, `CUSTOM_ELEMENTS_SCHEMA` in Angular).
+The tag works in all three today: load the script in your page, then use `<qiklog-tail>` in a template. Vue and Angular need to be told it is a custom element (`compilerOptions.isCustomElement` in Vue, `CUSTOM_ELEMENTS_SCHEMA` in Angular). In React 18 and older, listen for events with `addEventListener` on a ref.
 
 Typed components for each framework are written but not on npm yet.
 

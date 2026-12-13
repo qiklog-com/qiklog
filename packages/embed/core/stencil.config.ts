@@ -6,6 +6,8 @@ import { vueOutputTarget } from '@stencil/vue-output-target';
 export const config: Config = {
   // Names the CDN entry: dist/qiklog-embed/qiklog-embed.esm.js
   namespace: 'qiklog-embed',
+  // A warm cache changes minified names, and CI compares the committed bundle byte for byte.
+  enableCache: false,
   outputTargets: [
     // One script tag, from qiklog.com today and from an npm CDN later.
     { type: 'dist', esmLoaderPath: '../loader' },

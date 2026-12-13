@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LinkStream, type Push } from './link-stream';
-import type { LogLine, StreamStatus } from './types';
+import type { StreamStatus } from './types';
 
 const at = (ms: number) => new Date(Date.UTC(2026, 11, 12, 20, 0, 0, ms)).toISOString();
 const stored = (message: string, ms: number) => ({ source: 'link-x', level: 'info', message, timestamp: at(ms) });
@@ -46,9 +46,9 @@ function setup(options: { pushWorks?: boolean; lines?: unknown[]; status?: numbe
       return push;
     },
     onStatus: (status) => statuses.push(status),
-    onLines: (lines: LogLine[], isLive) => {
-      shown.push(...lines.map((l) => l.message));
-      if (isLive) live.push(...lines.map((l) => l.message));
+    onRows: (rows, arrived) => {
+      shown.splice(0, shown.length, ...rows.map((r) => r.message));
+      live.push(...arrived.map((l) => l.message));
     },
   });
   started.push(stream);
@@ -110,6 +110,46 @@ describe('LinkStream', () => {
     await vi.waitFor(() => expect(t.statuses.at(-1)).toBe('live'));
 
     expect(t.shown).toEqual(['before', 'during']);
+  });
+
+  it('Given two lines are pushed out of order When it reconnects Then each is shown once, in stored order', async () => {
+    const t = setup();
+    void t.stream.start();
+    await vi.waitFor(() => expect(t.statuses.at(-1)).toBe('live'));
+    t.pushes[0].send(pushed('b', 2));
+    t.pushes[0].send(pushed('a', 1));
+    t.server.lines = [stored('a', 1), stored('b', 2)];
+
+    t.pushes[0].drop();
+    await vi.waitFor(() => expect(t.pushes).toHaveLength(2));
+    await vi.waitFor(() => expect(t.statuses.at(-1)).toBe('live'));
+
+    expect(t.shown).toEqual(['a', 'b']);
+    expect(t.live).toEqual(['b', 'a']);
+  });
+
+  it('Given identical lines with one timestamp When only the first was pushed Then the second still appears', async () => {
+    const t = setup();
+    void t.stream.start();
+    await vi.waitFor(() => expect(t.statuses.at(-1)).toBe('live'));
+    t.pushes[0].send(pushed('retry', 1));
+    t.server.lines = [stored('retry', 1), stored('retry', 1)];
+
+    t.pushes[0].drop();
+    await vi.waitFor(() => expect(t.shown).toEqual(['retry', 'retry']));
+    expect(t.live).toEqual(['retry', 'retry']);
+  });
+
+  it('Given the element is removed When a line was already on its way Then it is ignored', async () => {
+    const t = setup();
+    void t.stream.start();
+    await vi.waitFor(() => expect(t.statuses.at(-1)).toBe('live'));
+
+    t.stream.stop();
+    t.pushes[0].send(pushed('late', 1));
+
+    expect(t.shown).toEqual([]);
+    expect(t.live).toEqual([]);
   });
 
   it('Given push is unavailable Then it polls, and goes live once push works', async () => {

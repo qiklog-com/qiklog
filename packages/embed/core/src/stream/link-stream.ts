@@ -1,4 +1,4 @@
-import { newSince, toLine } from './lines';
+import { reconcile, toLine, type Row } from './lines';
 import type { LinkTarget } from './link';
 import type { LogLine, StreamStatus } from './types';
 
@@ -12,8 +12,8 @@ export interface Push {
 export interface StreamOptions {
   target: LinkTarget;
   maxLines: number;
-  /** `live` is false for lines that were already there on first load. */
-  onLines(lines: LogLine[], live: boolean): void;
+  /** Everything to show, oldest first, and the lines that arrived since the first load. */
+  onRows(rows: Row[], arrived: LogLine[]): void;
   onStatus(status: StreamStatus): void;
   createPush(target: LinkTarget): Push;
   fetch?: typeof fetch;
@@ -29,12 +29,12 @@ const MAX_RETRY_MS = 30_000;
 /**
  * Follows one log link: reads what is there, then listens for more.
  *
- * Lines are only ever added by appending what the server stored after the last line
- * shown, so nothing is lost or doubled when a line lands while history is loading or
- * while the connection is down. If push is unavailable it re-reads on a timer.
+ * Every read replaces what is shown with what the server stored, so nothing is lost or
+ * doubled when a line lands while history is loading or while the connection is down. If push is unavailable it re-reads on a timer.
  */
 export class LinkStream {
-  private shown: LogLine[] = [];
+  private shown: Row[] = [];
+  private nextKey = 0;
   private push?: Push;
   private syncing?: Promise<void>;
   private again = false;
@@ -98,13 +98,15 @@ export class LinkStream {
   }
 
   private receive(raw: unknown): void {
+    // Closing the connection is not instant, so a line can still come in after stop().
+    if (this.stopped) return;
     // A read is running and may or may not include this line. Read once more after it.
     if (this.syncing) {
       this.again = true;
       return;
     }
     const line = toLine(raw);
-    if (line) this.append([line], true);
+    if (line) this.show([...this.shown, { ...line, key: this.nextKey++ }], [line]);
   }
 
   private sync(): Promise<void> {
@@ -113,7 +115,10 @@ export class LinkStream {
       this.again = true;
       return this.syncing;
     }
-    this.syncing = this.readUntilCurrent().finally(() => (this.syncing = undefined));
+    // Deferred so that `syncing` is set before the first read begins.
+    this.syncing = Promise.resolve()
+      .then(() => this.readUntilCurrent())
+      .finally(() => (this.syncing = undefined));
     return this.syncing;
   }
 
@@ -124,7 +129,8 @@ export class LinkStream {
       const history = await this.read();
       if (this.stopped) return;
       if (history) {
-        this.append(newSince(this.shown, history), this.loaded);
+        const { rows, added } = reconcile(this.shown, history, () => this.nextKey++);
+        this.show(rows, this.loaded ? added : []);
         this.loaded = true;
         retryMs = 1_000;
       } else {
@@ -160,10 +166,9 @@ export class LinkStream {
     }
   }
 
-  private append(lines: LogLine[], live: boolean): void {
-    if (lines.length === 0) return;
-    this.shown = [...this.shown, ...lines].slice(-this.options.maxLines);
-    this.options.onLines(lines, live);
+  private show(rows: Row[], arrived: LogLine[]): void {
+    this.shown = rows.slice(-this.options.maxLines);
+    this.options.onRows(this.shown, arrived);
   }
 
   private setStatus(status: StreamStatus): void {

@@ -1,5 +1,6 @@
 import { Component, Element, Event, EventEmitter, Host, Prop, State, Watch, h } from '@stencil/core';
 import { LinkStream } from '../../stream/link-stream';
+import type { Row } from '../../stream/lines';
 import { parseLink } from '../../stream/link';
 import { createSignalRPush } from '../../stream/signalr-push';
 import type { Level, LogLine, StreamStatus } from '../../stream/types';
@@ -33,10 +34,6 @@ const EMPTY_TEXT: Partial<Record<StreamStatus, string>> = {
   invalid: 'This is not a log link.',
 };
 
-interface Row extends LogLine {
-  key: number;
-}
-
 /**
  * A live tail of one QikLog log link.
  *
@@ -52,7 +49,6 @@ interface Row extends LogLine {
 export class QiklogTail {
   private stream?: LinkStream;
   private viewport?: HTMLElement;
-  private nextKey = 0;
   private loaded = false;
   /** Follow new lines until the reader scrolls up, and again once they return to the bottom. */
   private following = true;
@@ -122,10 +118,9 @@ export class QiklogTail {
       maxLines,
       createPush: createSignalRPush,
       onStatus: (status) => this.setStatus(status),
-      onLines: (lines, live) => {
-        const added = lines.map((line) => ({ ...line, key: this.nextKey++ }));
-        this.rows = [...this.rows, ...added].slice(-maxLines);
-        if (live) lines.forEach((line) => this.qiklogLine.emit(line));
+      onRows: (rows, arrived) => {
+        this.rows = rows;
+        arrived.forEach(({ level, message, timestamp }) => this.qiklogLine.emit({ level, message, timestamp }));
       },
     });
     this.stream = stream;
