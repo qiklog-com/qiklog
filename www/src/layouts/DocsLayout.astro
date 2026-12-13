@@ -146,9 +146,8 @@ const pageTitle = `${title} · Docs · QikLog`;
     color: var(--ql-text-fg);
   }
 
+  /* Colors come from the Shiki theme in src/lib/shiki-theme.mjs. */
   .docs-prose pre {
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--glass-border);
     border-radius: var(--ql-radius-lg);
     padding: 1rem 1.15rem;
     overflow-x: auto;
@@ -157,6 +156,7 @@ const pageTitle = `${title} · Docs · QikLog`;
 
   .docs-prose pre code {
     background: none;
+    color: inherit;
     padding: 0;
     font-size: 0.82rem;
     line-height: 1.55;

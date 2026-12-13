@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { Code } from 'astro:components';
 import { skill, skillParts } from '../lib/skill';
+import { qiklogTheme, qiklogUrls } from '../lib/shiki-theme.mjs';
 
 const appUrl = (import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081').replace(/\/$/, '');
 const pluginCommands = `/plugin marketplace add qiklog-com/claude-plugin
@@ -43,9 +45,9 @@ unzip ${skill.zipName} -d ~/.claude/skills`;
         <div class="way">
           <h3>Claude Code</h3>
           <p>The best fit, because it can edit your project and run it. In a session:</p>
-          <pre><code>{pluginCommands}</code></pre>
+          <Code code={pluginCommands} lang="bash" theme={qiklogTheme} transformers={[qiklogUrls]} />
           <p>Or copy the skill into your own skills folder:</p>
-          <pre><code>{copyCommands}</code></pre>
+          <Code code={copyCommands} lang="bash" theme={qiklogTheme} transformers={[qiklogUrls]} />
         </div>
         <div class="way">
           <h3>Claude on web and desktop</h3>
@@ -65,7 +67,7 @@ unzip ${skill.zipName} -d ~/.claude/skills`;
 
     <section aria-labelledby="use">
       <h2 id="use">Use it</h2>
-      <pre><code>Install QikLog in this app: server, browser and database.</code></pre>
+      <Code code="Install QikLog in this app: server, browser and database." lang="text" theme={qiklogTheme} wrap />
       <p>
         To update, download the newest version here. With the plugin, run
         <code>/plugin marketplace update qiklog</code>.
@@ -90,11 +92,11 @@ unzip ${skill.zipName} -d ~/.claude/skills`;
         download, and the <a href={skill.source}>source is on GitHub</a>.
       </p>
       <h3 class="file">SKILL.md</h3>
-      <pre class="contents" tabindex="0" aria-label="SKILL.md"><code>{skill.skillMd}</code></pre>
+      <Code class="contents" aria-label="SKILL.md" code={skill.skillMd} lang="md" theme={qiklogTheme} wrap />
       {skill.references.map((file) => (
         <details>
           <summary>{file.name}</summary>
-          <pre class="contents" tabindex="0" aria-label={file.name}><code>{file.text}</code></pre>
+          <Code class="contents" aria-label={file.name} code={file.text} lang="md" theme={qiklogTheme} wrap />
         </details>
       ))}
     </section>
@@ -185,25 +187,25 @@ unzip ${skill.zipName} -d ~/.claude/skills`;
     gap: 0.75rem 1.25rem;
   }
 
-  code,
-  pre {
+  code {
     font-family: var(--ql-font-mono);
     font-size: 0.85rem;
   }
 
-  pre {
+  /* <Code> renders outside this page's scope, so these rules reach it with :global. */
+  main :global(pre.astro-code) {
     margin: 0.75rem 0;
     padding: 0.9rem 1rem;
     overflow-x: auto;
+    font-family: var(--ql-font-mono);
+    font-size: 0.85rem;
     line-height: 1.6;
-    border: 1px solid var(--ql-hairline);
     border-radius: var(--ql-radius-sm);
   }
 
-  .contents {
+  main :global(pre.contents) {
     max-height: 28rem;
     overflow: auto;
-    white-space: pre-wrap;
   }
 
   .file,
