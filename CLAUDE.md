@@ -24,6 +24,7 @@ Out of scope until asked: mobile/desktop clients in `clients/`, new brand work, 
 - `src/QikLog.Core` domain, `QikLog.Api` minimal API + SignalR `LogHub`, `QikLog.Web` Blazor Server dashboard, `QikLog.Cli`, `QikLog.Infrastructure` (Postgres), `QikLog.Serilog` sink (on NuGet).
 - `tests/` xUnit + Shouldly. `QikLog.Smoke.Tests` hit a live deployment and only run with `QIKLOG_SMOKE=1`.
 - `www/` Astro marketing site and end-user docs (Vercel).
+- `packages/embed/` the `<qiklog-tail>` web component (Stencil) and its React, Vue and Angular wrappers. `make embed` rebuilds the copy served from `www/public/embed/`.
 - `scripts/` + `Makefile` deploy and dev tooling. `docs/` internal docs.
 
 ## Commands
