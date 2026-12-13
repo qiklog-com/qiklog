@@ -3,7 +3,7 @@ name: install-qiklog
 description: Installs QikLog live logging in an ASP.NET Core app, on the server (ILogger or Serilog), in the browser (a script tag) and for the database (EF Core SQL), with one x-correlation-id per request. Use when someone asks to add, install, set up or remove QikLog, send .NET logs to a log link, or trace a request from browser to server to database.
 compatibility: The server part needs .NET 9 or later. Needs network access to qiklog.com and nuget.org.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Install QikLog

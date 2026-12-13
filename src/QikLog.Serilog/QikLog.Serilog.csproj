@@ -9,7 +9,6 @@
     <PackageTags>serilog;qiklog;logging;sink</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://www.qiklog.com</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/qiklog-com/qiklog</RepositoryUrl>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>

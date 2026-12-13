@@ -52,7 +52,7 @@ curl -X POST https://api.qiklog.com/v1/logs \
 
 ```bash
 export QIKLOG_API_KEY=ql_your_full_key_here
-dotnet run --project src/QikLog.Cli -- send -s demo -m "hello"
+qiklog send -s demo -m "hello"
 ```
 
 ## Security notes
