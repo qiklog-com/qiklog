@@ -1,0 +1,46 @@
+[
+  {
+    "tool": "psql",
+    "min": "16",
+    "why": "docker-compose.yml runs postgres:16 for log_entries storage",
+    "install": {
+      "darwin": "brew install libpq",
+      "linux": "sudo apt-get install -y postgresql-client",
+      "windows": "winget install -e --id PostgreSQL.PostgreSQL.16"
+    }
+  },
+  {
+    "tool": "redis-cli",
+    "min": "7",
+    "why": "docker-compose.yml runs redis:7",
+    "install": {
+      "darwin": "brew install redis",
+      "linux": "sudo apt-get install -y redis-tools"
+    }
+  },
+  {
+    "tool": "az",
+    "why": "Makefile 'make azure' and .env.example ACR/resource group settings deploy to Azure",
+    "install": {
+      "darwin": "brew install azure-cli",
+      "linux": "curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash",
+      "windows": "winget install -e --id Microsoft.AzureCLI"
+    }
+  },
+  {
+    "tool": "vercel",
+    "why": ".vercel/ folder links the project to Vercel",
+    "install": {
+      "darwin": "npm i -g vercel",
+      "linux": "npm i -g vercel",
+      "windows": "npm i -g vercel"
+    }
+  },
+  {
+    "tool": "vhs",
+    "why": "tapes/ folder and 'make demos-record' record terminal GIFs",
+    "install": {
+      "darwin": "brew install vhs"
+    }
+  }
+]

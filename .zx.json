@@ -1,0 +1,18 @@
+{
+  "doctor": [
+    "git",
+    "make",
+    { "tool": "dotnet", "min": "9.0" },
+    "docker",
+    "node",
+    "npm",
+
+    { "name": "Docker is running", "run": "docker info" },
+    { "name": ".env file exists", "run": "test -f .env", "install": "cp .env.example .env" },
+    { "name": "EF tools installed", "run": "dotnet ef --version", "install": "dotnet tool install --global dotnet-ef" },
+    { "name": "www packages installed", "run": "test -d www/node_modules", "install": "npm --prefix www ci" },
+
+    { "tool": "az" },
+    { "tool": "vhs" }
+  ]
+}

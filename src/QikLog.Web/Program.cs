@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
 using Microsoft.FluentUI.AspNetCore.Components;
 using QikLog.Infrastructure.Auth;
 using QikLog.Web;
 using QikLog.Web.Components;
+using QikLog.Web.Demo;
 using QikLog.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,8 +58,21 @@ builder.Services.AddHttpClient<QikLogApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl.TrimEnd('/') + "/");
 }).AddHttpMessageHandler<AccessTokenOrApiKeyHandler>();
+builder.Services.AddHttpClient<IDemoIngest, DemoIngestClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl.TrimEnd('/') + "/");
+});
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<DemoIpWindow>();
+builder.Services.AddScoped<DemoSession>();
+builder.Services.AddScoped<DemoRateGate>();
+builder.Services.AddSingleton<IDemoPacer, DemoPacer>();
 
 var app = builder.Build();
+
+DemoCredentials.LogFallbackIfNeeded(
+    app.Services.GetRequiredService<IOptions<QikLogOptions>>().Value,
+    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("QikLog.Web.Demo"));
 
 // Behind TLS-terminating proxies (Railway, most PaaS) the container receives plain
 // HTTP; without honoring X-Forwarded-Proto the OIDC redirect_uri is built as
@@ -79,12 +94,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 
+// Always on: [Authorize] pages need the authorization middleware even when OIDC is off
+// (then the default policy allows everyone; see AddQikLogWebAuth).
+app.UseAuthentication();
+app.UseAuthorization();
+
 var webAuth = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<QikLogAuthOptions>>().Value;
-if (webAuth.Enabled && !string.IsNullOrWhiteSpace(webAuth.Authority))
-{
-    app.UseAuthentication();
-    app.UseAuthorization();
-}
 
 app.UseAntiforgery();
 
@@ -93,6 +108,19 @@ if (webAuth.Enabled && !string.IsNullOrWhiteSpace(webAuth.Authority))
     app.MapGet("/challenge", () => Results.Challenge(
         new AuthenticationProperties { RedirectUri = "/" },
         [OpenIdConnectDefaults.AuthenticationScheme]));
+
+    // Self-serve sign-up: straight to Zitadel's registration screen, scoped to the sign-up
+    // org so the new user lands there (and gets a personal tenant), not in Jamey's org.
+    app.MapGet("/signup", (
+        Microsoft.Extensions.Options.IOptionsMonitor<OpenIdConnectOptions> oidc) =>
+    {
+        if (string.IsNullOrWhiteSpace(webAuth.SignupOrgId))
+            return Results.Redirect("/login");
+
+        return Results.Challenge(
+            SignupChallenge.Build(oidc.Get(OpenIdConnectDefaults.AuthenticationScheme).Scope, webAuth.SignupOrgId),
+            [OpenIdConnectDefaults.AuthenticationScheme]);
+    });
 
     app.MapGet("/logout", async (HttpContext httpContext) =>
     {
@@ -113,10 +141,22 @@ app.MapRazorComponents<App>()
 
 app.Run();
 
+// Exposed for WebApplicationFactory in QikLog.Web.Tests.
+public partial class Program;
+
 public sealed class QikLogOptions
 {
     public string ApiBaseUrl { get; set; } = "http://localhost:5080";
 
     /// <summary>Optional API key for SignalR hub + history when API auth enforcement is enabled.</summary>
     public string? HubApiKey { get; set; }
+
+    /// <summary>
+    /// Origin shown in log link URLs on the link page, e.g. <c>https://qiklog.com</c>.
+    /// When blank the page shows the API origin, which accepts the same paths.
+    /// </summary>
+    public string? LinkBaseUrl { get; set; }
+
+    /// <summary>Try-it-now credential. Not used by the signed-in dashboard.</summary>
+    public DemoOptions Demo { get; set; } = new();
 }

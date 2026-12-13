@@ -1,5 +1,19 @@
 {
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/l", "destination": "https://api.qiklog.com/l" },
+    { "source": "/l/:path*", "destination": "https://api.qiklog.com/l/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/embed/:path*",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    },
+    {
+      "source": "/embed/:version/p-:hash.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
 }
