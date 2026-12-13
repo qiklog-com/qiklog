@@ -44,7 +44,7 @@ public sealed class LinkHubTests : IAsyncLifetime
                 gotMine.TrySetResult(entry);
         });
         await connection.StartAsync();
-        await connection.InvokeAsync("SubscribeLink", mine);
+        (await connection.InvokeAsync<bool>("SubscribeLink", mine)).ShouldBeTrue();
 
         // When
         await SendAsync(other, "for someone else");
@@ -69,7 +69,7 @@ public sealed class LinkHubTests : IAsyncLifetime
         await connection.StartAsync();
 
         // When / Then
-        await Should.ThrowAsync<HubException>(() => connection.InvokeAsync("SubscribeLink", id));
+        (await connection.InvokeAsync<bool>("SubscribeLink", id)).ShouldBeFalse();
     }
 
     [Fact]
@@ -91,10 +91,10 @@ public sealed class LinkHubTests : IAsyncLifetime
         var second = await CreateLinkAsync();
         await using var connection = Connect();
         await connection.StartAsync();
-        await connection.InvokeAsync("SubscribeLink", first);
+        (await connection.InvokeAsync<bool>("SubscribeLink", first)).ShouldBeTrue();
 
         // When / Then
-        await Should.ThrowAsync<HubException>(() => connection.InvokeAsync("SubscribeLink", second));
+        (await connection.InvokeAsync<bool>("SubscribeLink", second)).ShouldBeFalse();
     }
 
     private HubConnection Connect() =>

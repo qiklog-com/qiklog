@@ -30,12 +30,17 @@ public sealed class LinkHub : Hub
         return base.OnDisconnectedAsync(exception);
     }
 
-    /// <summary>Joins one link's stream. One link per connection, so a connection cannot collect groups.</summary>
-    public Task SubscribeLink(string linkId)
+    /// <summary>
+    /// Joins one link's stream. One link per connection, so a connection cannot collect groups.
+    /// Returns false when refused. It does not throw, because SignalR logs a thrown error with
+    /// its stack and anonymous callers should not be able to fill the log.
+    /// </summary>
+    public async Task<bool> SubscribeLink(string linkId)
     {
         if (!LogLinkId.IsValid(linkId) || !Context.Items.TryAdd(LinkItemKey, linkId))
-            throw new HubException("not a valid subscription");
+            return false;
 
-        return Groups.AddToGroupAsync(Context.ConnectionId, LogHubGroups.ForLink(linkId));
+        await Groups.AddToGroupAsync(Context.ConnectionId, LogHubGroups.ForLink(linkId));
+        return true;
     }
 }
