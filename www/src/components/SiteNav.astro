@@ -43,6 +43,7 @@ const onPricing = path.startsWith('/pricing');
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
     height: 60px;
   }
 
@@ -65,10 +66,26 @@ const onPricing = path.startsWith('/pricing');
     color: var(--ql-ink);
   }
 
+  .nav-links .btn {
+    white-space: nowrap;
+  }
+
   /* Phones: Sign up stays; Try it now is already the hero's main button. */
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     .nav-try {
       display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-links {
+      gap: 0.8rem;
+      font-size: 0.86rem;
+    }
+
+    .nav-links .btn {
+      padding: 0.45rem 0.8rem;
+      font-size: 0.86rem;
     }
   }
 
@@ -81,6 +98,16 @@ const onPricing = path.startsWith('/pricing');
     .nav-links .btn {
       padding: 0.32rem 0.7rem;
       font-size: 0.78rem;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .nav {
+      gap: 0.4rem;
+    }
+
+    .nav-links {
+      gap: 0.4rem;
     }
   }
 </style>
