@@ -31,7 +31,7 @@ Nothing to install. Send lines over HTTP and watch them in the browser. There is
 6. [API keys](/docs/api-keys/): required to send to your own account
 7. [Serilog](/docs/serilog/): one line in Program.cs
 8. [CLI](/docs/cli/): ship logs from scripts and files
-9. [Manage UI](/docs/manage-ui/): list sources and keys in the dashboard
+9. [Manage UI](/docs/07-manage-ui/): list sources and keys in the dashboard
 
 Hosted ingest (key required):
 
