@@ -1,0 +1,9 @@
+node_modules/
+dist/
+generated/
+core/components/
+core/loader/
+core/www/
+core/.stencil/
+core/src/components.d.ts
+.angular/
