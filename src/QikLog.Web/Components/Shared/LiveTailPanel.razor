@@ -5,8 +5,11 @@
 @inject Microsoft.Extensions.Options.IOptions<QikLogOptions> Options
 @inject QikLog.Web.Services.QikLogApiClient Api
 @inject IHttpContextAccessor HttpContextAccessor
+@inject AuthenticationStateProvider AuthState
+@using QikLog.Web.Services
 @inject IJSRuntime JS
 @inject ILogger<LiveTailPanel> Log
+@using QikLog.Web.Demo
 
 @*
   Shared live-tail panel used by /tail/{source} and /embed/tail/{source}.
@@ -50,22 +53,49 @@
             </FluentMessageBar>
         }
 
+        @if (_trace is not null)
+        {
+            <div class="ql-trace-bar" data-trace-filter>
+                <span>Showing one request: <code>@_trace</code></span>
+                <button type="button" class="ql-trace-clear" @onclick="() => _trace = null">Show all lines</button>
+            </div>
+        }
+
         <FluentCard Style="padding: 0; background: var(--ql-surface-ink); color: var(--ql-text-fg); border: 1px solid var(--ql-surface-border);">
             <div id="tail-viewport" class="ql-tail-viewport" style="@ViewportStyle">
                 @if (_entries.Count == 0)
                 {
                     <div style="opacity: 0.6; padding: 1rem;">
-                        Waiting for logs on source <code>@Source</code>...
+                        @if (LinkId is null)
+                        {
+                            <text>Waiting for logs on source <code>@Source</code>...</text>
+                        }
+                        else
+                        {
+                            <text>Waiting for your first line...</text>
+                        }
                     </div>
                 }
                 else
                 {
-                    @foreach (var row in _entries)
+                    @foreach (var row in VisibleRows)
                     {
                         <div @key="row.Sequence" style="display: flex; gap: 0.75rem; padding: 0.15rem 0;">
                             <span style="opacity: 0.5; white-space: nowrap;">@row.Entry.Timestamp.ToString("HH:mm:ss.fff")</span>
                             <span style="@LevelStyle(row.Entry.Level); font-weight: 600; min-width: 4rem;">@LevelLabel(row.Entry.Level)</span>
                             <span style="white-space: pre-wrap; word-break: break-word;">@row.Entry.Message</span>
+                            @if (!Compact && row.Trace is { } trace)
+                            {
+                                <button type="button"
+                                        class="ql-trace-chip"
+                                        title="@($"Show only request {trace}")"
+                                        aria-label="@($"Show only request {trace}")"
+                                        @onclick="() => _trace = trace">@ShortTrace(trace)</button>
+                            }
+                            @if (!string.IsNullOrEmpty(row.Note))
+                            {
+                                <span class="ql-tail-latency">@row.Note</span>
+                            }
                         </div>
                     }
                 }
@@ -101,10 +131,45 @@
     [Parameter]
     public string ViewportHeight { get; set; } = "70vh";
 
+    /// <summary>
+    /// When true, subscribe with the server-side demo credential instead of the
+    /// visitor's token or the shared hub key. The credential is not rendered.
+    /// </summary>
+    [Parameter]
+    public bool UseDemoCredential { get; set; }
+
+    /// <summary>
+    /// When set, this panel tails an anonymous log link (<c>/l/{id}</c>) instead of a
+    /// tenant source: history comes from the link, and the hub call is SubscribeLink.
+    /// Pair it with <see cref="UseDemoCredential"/>; a link is never read with a visitor's token.
+    /// </summary>
+    [Parameter]
+    public string? LinkId { get; set; }
+
+    /// <summary>Called on the server when a line arrives over SignalR, before it is painted.</summary>
+    [Parameter]
+    public EventCallback<LogEntry> LineArrived { get; set; }
+
+    /// <summary>
+    /// When true, tell the parent window each flushed message via
+    /// <c>qiklogEmbedNotify</c>. Only the marketing iframe sets this.
+    /// The playground is compact and must not call that function.
+    /// </summary>
+    [Parameter]
+    public bool NotifyEmbed { get; set; }
+
+    /// <summary>Optional note for a row, resolved once when the row is appended.</summary>
+    [Parameter]
+    public Func<LogEntry, string?>? NoteFor { get; set; }
+
     private const int BufferCap = 500;
     private const int FlushIntervalMs = 100;
 
-    private sealed record LogRow(long Sequence, LogEntry Entry);
+    private sealed record LogRow(long Sequence, LogEntry Entry, string? Note)
+    {
+        /// <summary>Correlation ID of the request this line belongs to, if any.</summary>
+        public string? Trace { get; } = CorrelationId.Of(Entry);
+    }
 
     private readonly List<LogRow> _entries = [];
     private readonly ConcurrentQueue<LogEntry> _incoming = new();
@@ -112,6 +177,13 @@
     private readonly CancellationTokenSource _cts = new();
     private Task? _flushLoop;
     private long _sequence;
+    private string? _trace;
+
+    private IEnumerable<LogRow> VisibleRows =>
+        _trace is null ? _entries : _entries.Where(row => row.Trace == _trace);
+
+    /// <summary>The end of the ID. ULIDs made close together share their beginning.</summary>
+    private static string ShortTrace(string trace) => trace.Length <= 6 ? trace : trace[^6..];
 
     private HubConnection? _hub;
     private bool AutoScroll { get; set; } = true;
@@ -135,7 +207,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (ShowHistory && !Compact)
+        // A link's embed is opened right after the link is made, often after the first
+        // line was sent, so links load what is already there even when compact.
+        if (LinkId is not null || (ShowHistory && !Compact))
             await LoadHistoryAsync();
     }
 
@@ -175,8 +249,8 @@
             var appended = 0;
             while (_incoming.TryDequeue(out var entry))
             {
-                _entries.Add(new LogRow(++_sequence, entry));
-                if (Compact)
+                _entries.Add(new LogRow(++_sequence, entry, NoteFor?.Invoke(entry)));
+                if (NotifyEmbed)
                     _notifyQueue.Add(entry.Message);
                 appended++;
             }
@@ -192,14 +266,21 @@
 
     private async Task NotifyParentAsync()
     {
-        if (!Compact || _notifyQueue.Count == 0)
+        if (!NotifyEmbed || _notifyQueue.Count == 0)
             return;
 
         var batch = _notifyQueue.ToArray();
         _notifyQueue.Clear();
         try
         {
-            await JS.InvokeVoidAsync("qiklogEmbedNotify", batch);
+            // Cast so the string[] is one argument. params object[] would
+            // otherwise hand each message to the function separately, and
+            // the script bails out because the first argument is not an array.
+            await JS.InvokeVoidAsync("qiklogEmbedNotify", (object)batch);
+        }
+        catch (JSException)
+        {
+            // The parent page has no listener. The row is already on screen.
         }
         catch (JSDisconnectedException)
         {
@@ -218,45 +299,41 @@
 
     private async Task ConnectAsync()
     {
-        var baseUrl = Options.Value.ApiBaseUrl.TrimEnd('/');
-        var hubApiKey = Options.Value.HubApiKey?.Trim();
-        // Embeds must not inherit a visitor's expired OIDC cookie; that 401s and
-        // skips the shared hub key. Compact always uses HubApiKey.
-        var accessToken = Compact
-            ? null
-            : HttpContextAccessor.HttpContext is { } http
-                ? await http.GetTokenAsync("access_token")
-                : null;
+        if (string.IsNullOrWhiteSpace(Options.Value.ApiBaseUrl))
+            return;
 
-        _hub = BuildHub(baseUrl, accessToken, hubApiKey);
+        var baseUrl = Options.Value.ApiBaseUrl.TrimEnd('/');
+        // The playground (UseDemoCredential) and embeds (Compact) always use the shared
+        // demo credential, never a visitor's token. Everyone else: signed-in state from
+        // AuthenticationStateProvider, because HttpContext can be null on an interactive
+        // circuit and treating a signed-in user as anonymous would hand them the hub key.
+        var demoOnly = UseDemoCredential || Compact;
+        var hubApiKey = UseDemoCredential
+            ? DemoCredentials.Resolve(Options.Value)
+            : Options.Value.HubApiKey?.Trim();
+        var authState = await AuthState.GetAuthenticationStateAsync();
+        var isAuthenticated = !demoOnly && authState.User.Identity?.IsAuthenticated == true;
+        var accessToken = isAuthenticated && HttpContextAccessor.HttpContext is { } http
+            ? await http.GetTokenAsync("access_token")
+            : null;
+
+        // No hub-key retry for signed-in users: the hub key is the bootstrap tenant's
+        // credential, and falling back to it would show them another tenant's logs.
+        var credential = ApiCredentialPolicy.Choose(isAuthenticated, accessToken, hubApiKey, isEmbed: demoOnly);
+        _hub = BuildHub(baseUrl, credential);
 
         try
         {
             await _hub.StartAsync();
-            await _hub.InvokeAsync("Subscribe", Source);
+            if (LinkId is { } linkId)
+                await _hub.InvokeAsync("SubscribeLink", linkId);
+            else
+                await _hub.InvokeAsync("Subscribe", Source);
             _connectionError = null;
         }
-        catch (Exception first)
+        catch (Exception ex)
         {
-            if (!string.IsNullOrWhiteSpace(accessToken) && !string.IsNullOrWhiteSpace(hubApiKey))
-            {
-                await _hub.DisposeAsync();
-                _hub = BuildHub(baseUrl, accessToken: null, hubApiKey);
-                try
-                {
-                    await _hub.StartAsync();
-                    await _hub.InvokeAsync("Subscribe", Source);
-                    _connectionError = null;
-                    StateHasChanged();
-                    return;
-                }
-                catch (Exception retry)
-                {
-                    first = retry;
-                }
-            }
-
-            _connectionError = DescribeFailure(first);
+            _connectionError = DescribeFailure(ex, signedIn: isAuthenticated && !Compact);
             await _hub.DisposeAsync();
             _hub = null;
         }
@@ -264,35 +341,40 @@
         StateHasChanged();
     }
 
-    private HubConnection BuildHub(string baseUrl, string? accessToken, string? hubApiKey)
+    private HubConnection BuildHub(string baseUrl, ApiCredential credential)
     {
         var hub = new HubConnectionBuilder()
             .WithUrl($"{baseUrl}/hubs/logs", options =>
             {
-                if (!string.IsNullOrWhiteSpace(accessToken))
-                {
-                    options.AccessTokenProvider = () => Task.FromResult(accessToken)!;
-                }
-                else if (!string.IsNullOrWhiteSpace(hubApiKey))
-                {
-                    options.Headers["X-QikLog-API-Key"] = hubApiKey;
-                    // Bearer survives proxies that strip custom headers on negotiate/WebSocket.
-                    options.AccessTokenProvider = () => Task.FromResult<string?>(hubApiKey);
-                }
+                if (credential.Kind == ApiCredentialKind.None || credential.Value is not { } value)
+                    return;
+
+                options.AccessTokenProvider = () => Task.FromResult<string?>(value);
+                // Hub key also goes in the header; Bearer survives proxies that strip
+                // custom headers on negotiate/WebSocket.
+                if (credential.Kind == ApiCredentialKind.HubApiKey)
+                    options.Headers["X-QikLog-API-Key"] = value;
             })
             .WithAutomaticReconnect()
             .Build();
 
-        hub.On<LogEntry>("LogReceived", _incoming.Enqueue);
+        hub.On<LogEntry>("LogReceived", entry =>
+        {
+            if (LineArrived.HasDelegate)
+                _ = LineArrived.InvokeAsync(entry);
+            _incoming.Enqueue(entry);
+        });
         hub.Reconnected += _ => InvokeAsync(StateHasChanged);
         hub.Reconnecting += _ => InvokeAsync(StateHasChanged);
         hub.Closed += _ => InvokeAsync(StateHasChanged);
         return hub;
     }
 
-    private static string DescribeFailure(Exception ex) =>
+    private static string DescribeFailure(Exception ex, bool signedIn) =>
         ex.Message.Contains("401", StringComparison.Ordinal)
-            ? "The API rejected this connection. Live tail needs a signed-in session or a configured hub API key; history above is still shown when available."
+            ? signedIn
+                ? "Your session has expired. Sign out and sign in again to resume the live tail."
+                : "The API rejected this connection. Sign in to tail your own sources."
             : $"Could not reach the log stream: {ex.Message}";
 
     private void ClearBuffer()
@@ -302,6 +384,7 @@
         }
 
         _entries.Clear();
+        _trace = null;
         _historyLoaded = 0;
         StateHasChanged();
     }
@@ -310,10 +393,12 @@
     {
         try
         {
-            var history = await Api.GetSourceHistoryAsync(Source, BufferCap, CancellationToken.None);
+            var history = LinkId is { } linkId
+                ? await Api.GetLinkLinesAsync(linkId, BufferCap, CancellationToken.None) ?? []
+                : await Api.GetSourceHistoryAsync(Source, BufferCap, CancellationToken.None);
 
             foreach (var entry in history)
-                _entries.Add(new LogRow(++_sequence, entry));
+                _entries.Add(new LogRow(++_sequence, entry, null));
 
             TrimToCap();
             _historyLoaded = history.Count;
@@ -350,13 +435,30 @@
         _ => ""
     };
 
+    /// <summary>Appends a row the way a flushed SignalR line would. Tests use this.</summary>
+    internal void AppendForTests(LogEntry entry)
+    {
+        _entries.Add(new LogRow(++_sequence, entry, NoteFor?.Invoke(entry)));
+        StateHasChanged();
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _cts.CancelAsync();
 
         if (_hub is not null)
         {
-            try { await _hub.InvokeAsync("Unsubscribe", Source); } catch { /* connection may be gone */ }
+            try
+            {
+                if (LinkId is { } linkId)
+                    await _hub.InvokeAsync("UnsubscribeLink", linkId);
+                else
+                    await _hub.InvokeAsync("Unsubscribe", Source);
+            }
+            catch
+            {
+                // The connection may already be gone.
+            }
             await _hub.DisposeAsync();
         }
 

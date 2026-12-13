@@ -1,0 +1,54 @@
+{
+  "name": "@qiklog/embed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Show a QikLog log link, live, on any page.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.cjs.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "collection": "dist/collection/collection-manifest.json",
+  "unpkg": "./dist/qiklog-embed/qiklog-embed.esm.js",
+  "jsdelivr": "./dist/qiklog-embed/qiklog-embed.esm.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./components/*.js": {
+      "types": "./components/*.d.ts",
+      "import": "./components/*.js"
+    },
+    "./components": {
+      "types": "./components/index.d.ts",
+      "import": "./components/index.js"
+    },
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js",
+      "require": "./loader/index.cjs.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "components",
+    "loader"
+  ],
+  "scripts": {
+    "build": "stencil build",
+    "start": "stencil build --dev --watch --serve",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@microsoft/signalr": "^11.0.0",
+    "@stencil/angular-output-target": "^1.6.0",
+    "@stencil/core": "^4.45.6",
+    "@stencil/react-output-target": "^1.9.0",
+    "@stencil/vue-output-target": "^0.15.2",
+    "vitest": "^5.1.2"
+  }
+}

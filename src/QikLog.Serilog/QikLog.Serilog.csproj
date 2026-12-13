@@ -4,7 +4,7 @@
     <AssemblyName>QikLog.Serilog</AssemblyName>
     <IsPackable>true</IsPackable>
     <PackageId>QikLog.Serilog</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Description>Serilog sink that POSTs log events to QikLog ingest (POST /v1/logs).</Description>
     <PackageTags>serilog;qiklog;logging;sink</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>

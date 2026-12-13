@@ -1,0 +1,28 @@
+{
+  "name": "@qiklog/embed-react",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React component for a live QikLog log link.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@qiklog/embed": "0.1.0",
+    "@stencil/react-output-target": "^1.9.0"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19"
+  }
+}

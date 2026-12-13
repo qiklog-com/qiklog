@@ -10,6 +10,10 @@ public sealed class QikLogDbContext(DbContextOptions<QikLogDbContext> options) :
 
     public DbSet<TenantEntity> Tenants => Set<TenantEntity>();
 
+    public DbSet<ProcessedStripeEventEntity> ProcessedStripeEvents => Set<ProcessedStripeEventEntity>();
+
+    public DbSet<LogLinkEntity> LogLinks => Set<LogLinkEntity>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var tenant = modelBuilder.Entity<TenantEntity>();
@@ -18,7 +22,29 @@ public sealed class QikLogDbContext(DbContextOptions<QikLogDbContext> options) :
         tenant.Property(t => t.Name).HasMaxLength(128).IsRequired();
         tenant.Property(t => t.ZitadelOrgId).HasMaxLength(64);
         tenant.Property(t => t.Plan).HasMaxLength(32).IsRequired();
-        tenant.HasIndex(t => t.ZitadelOrgId).IsUnique();
+        tenant.Property(t => t.ZitadelUserId).HasMaxLength(64);
+        // One org tenant per org, and one personal tenant per user. Personal tenants share
+        // their org id (the sign-up org), so org uniqueness applies to org tenants only.
+        tenant.HasIndex(t => t.ZitadelOrgId).IsUnique().HasFilter("\"ZitadelUserId\" IS NULL");
+        tenant.HasIndex(t => t.ZitadelUserId).IsUnique().HasFilter("\"ZitadelUserId\" IS NOT NULL");
+        tenant.Property(t => t.StripeCustomerId).HasMaxLength(64);
+        tenant.Property(t => t.StripeSubscriptionId).HasMaxLength(64);
+        tenant.HasIndex(t => t.StripeCustomerId);
+        tenant.HasIndex(t => t.StripeSubscriptionId);
+
+        var stripeEvent = modelBuilder.Entity<ProcessedStripeEventEntity>();
+        stripeEvent.ToTable("processed_stripe_events");
+        stripeEvent.HasKey(e => e.EventId);
+        stripeEvent.Property(e => e.EventId).HasMaxLength(255);
+        stripeEvent.Property(e => e.Type).HasMaxLength(128).IsRequired();
+
+        var logLink = modelBuilder.Entity<LogLinkEntity>();
+        logLink.ToTable("log_links");
+        logLink.HasKey(l => l.Id);
+        logLink.Property(l => l.Id).HasMaxLength(16);
+        logLink.Property(l => l.CreatedAt).HasColumnType("timestamptz");
+        logLink.Property(l => l.ExpiresAt).HasColumnType("timestamptz");
+        logLink.HasIndex(l => l.ExpiresAt);
 
         var apiKey = modelBuilder.Entity<ApiKeyEntity>();
         apiKey.ToTable("api_keys");
