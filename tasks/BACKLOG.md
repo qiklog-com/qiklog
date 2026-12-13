@@ -159,7 +159,7 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 - [ ] P2 Pain pages, one per search a stuck developer types
 - [ ] P2 CLI through Homebrew and as a .NET tool
 - [ ] P3 "Copy for AI" on an error line: the message, its properties and the lines around it
-- [ ] P3 Agent skill or MCP server that wires QikLog into an app
+- [x] P3 Agent skill that wires QikLog into an app (`plugins/qiklog`, downloads at `/skill/`)
 
 ## Parking lot
 

@@ -1,0 +1,10 @@
+{
+  "name": "qiklog",
+  "version": "1.0.0",
+  "description": "Installs QikLog in an ASP.NET Core app: server, browser and database lines under one ID per request.",
+  "author": {
+    "name": "QikLog"
+  },
+  "homepage": "https://www.qiklog.com/skill/",
+  "repository": "https://github.com/qiklog-com/qiklog"
+}

@@ -73,6 +73,18 @@ dotnet run --project src/QikLog.Cli -- send -s demo -m "hello" --key "$QIKLOG_AP
 
 Docker Compose keeps `QikLog__Ingest__RequireApiKey=false` so the README curl still works without a key.
 
+## Claude skill
+
+`plugins/qiklog` is a Claude Code plugin with one skill, which installs QikLog in an ASP.NET
+Core app. People get it from [qiklog.com/skill](https://www.qiklog.com/skill/) or with:
+
+```
+/plugin marketplace add qiklog-com/qiklog
+/plugin install qiklog@qiklog
+```
+
+After a change, raise the version in `SKILL.md` and `plugin.json`, then run `make pack-skill`.
+
 ## Marketing site (www.qiklog.com)
 
 Static landing page and **end-user docs** in [`www/`](www/): Astro + Field Clinical brand CSS. Not the Blazor dashboard. Guides live at `/docs/` (quickstart, ingest API, live tail, API keys, CLI).

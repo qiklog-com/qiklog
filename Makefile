@@ -101,7 +101,7 @@ help: ## Show this help
 	@printf '  make azure         $(DIM)# setup + deploy$(RESET)\n\n'
 
 # ── .NET ──────────────────────────────────────────────────────────────────────
-.PHONY: restore build test test-all smoke smoke-local clean install-cli uninstall-cli pack-serilog pack-logging
+.PHONY: restore build test test-all smoke smoke-local clean install-cli uninstall-cli pack-serilog pack-logging pack-skill
 restore: ## dotnet restore
 	$(call banner,Restore)
 	$(call step,dotnet restore $(SLN))
@@ -180,6 +180,11 @@ pack-logging: ## Pack QikLog.Extensions.Logging nupkg into artifacts/nuget (does
 	$(call banner,Pack QikLog.Extensions.Logging)
 	@dotnet pack $(ROOT)/src/QikLog.Extensions.Logging/QikLog.Extensions.Logging.csproj -c $(CONFIG) -o $(ROOT)/artifacts/nuget
 	$(call ok,nupkg in artifacts/nuget)
+
+pack-skill: ## Package the install-qiklog skill into www/public/skills
+	$(call banner,Pack install-qiklog skill)
+	@python3 $(ROOT)/scripts/package-skill.py
+	$(call ok,Downloads in www/public/skills)
 
 uninstall-cli: ## Remove qiklog from PREFIX
 	$(call banner,Uninstall CLI)
