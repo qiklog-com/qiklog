@@ -38,7 +38,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Migration for link ownership, additive only
 - [ ] P1 Claim endpoint: signed in, link still live, first claim wins
 - [ ] P1 The claim survives sign-up, so "Keep this link" returns to the same link, now kept
-- [ ] P1 Reads go private on every path: page, embed, plain text, JSON and the SignalR hub
+- [ ] P1 Reads go private on every path: page, embed, plain text, JSON and both SignalR hubs (/hubs/logs and the anonymous /hubs/links)
 - [ ] P1 Viewers already watching lose access when the link is kept, unless they own it
 - [ ] P1 Kept links skip the 24-hour expiry, the 500-line cap and the purge job
 - [ ] P1 Lines sent after keeping count against the plan. Earlier lines do not
@@ -152,6 +152,10 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 ## Slice 9: reach
 
 - [ ] P1 Tiny JavaScript client on npm that takes just the link (ask)
+- [ ] P2 Web component that shows a log link on any site, with React, Vue and Angular wrappers (docs/specs/embed-component.md). Asked for by Jamey 2026-12-12, built ahead of order
+- [ ] P2 Deploy the API to Railway so the component gets pushed lines. Until then it re-reads every 5 seconds (ask)
+- [ ] P2 Publish @qiklog/embed and its wrappers to npm, which also puts them on jsDelivr and unpkg (ask)
+- [ ] P2 Let the component show a kept link through the read-only view below, so an embed can outlive 24 hours and its address cannot be used to send
 - [ ] P1 Coding-agent page: the snippet for CLAUDE.md and Cursor rules, using the plain text read
 - [ ] P2 Share a read-only view of a kept link, with an end date
 - [ ] P2 Pain pages, one per search a stuck developer types
