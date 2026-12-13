@@ -73,7 +73,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Verify the sink against the live API (issue 23)
 - [ ] P2 Flush on shutdown with a time limit
 - [ ] P2 Docs page for each package with a copy and paste example
-- [ ] P1 Publish QikLog.Serilog 0.2.0 and QikLog.Extensions.Logging 0.1.0 (ask)
+- [x] P1 Publish QikLog.Serilog 0.2.0 and QikLog.Extensions.Logging 0.1.0 (ask)
 - [ ] P1 features/sending.feature covered by tests
 
 ## Slice 5: ready for strangers
@@ -155,7 +155,7 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 - [ ] P1 Tiny JavaScript client on npm that takes just the link (ask). The client is built in packages/browser and served from qiklog.com. Publishing is what is left
 - [ ] P1 Trace one request from browser to server to database (docs/specs/browser-trace.md). Asked for by Jamey 2026-12-12, built ahead of order
 - [ ] P2 Web component that shows a log link on any site, with React, Vue and Angular wrappers (docs/specs/embed-component.md). Asked for by Jamey 2026-12-12, built ahead of order
-- [ ] P2 Deploy the API to Railway so the component gets pushed lines. Until then it re-reads every 5 seconds (ask)
+- [x] P2 Deploy the API to Railway so the component gets pushed lines. Until then it re-reads every 5 seconds (ask)
 - [ ] P2 Publish @qiklog/embed and its wrappers to npm, which also puts them on jsDelivr and unpkg (ask)
 - [ ] P2 Let the component show a kept link through the read-only view below, so an embed can outlive 24 hours and its address cannot be used to send
 - [ ] P1 Coding-agent page: the snippet for CLAUDE.md and Cursor rules, using the plain text read
