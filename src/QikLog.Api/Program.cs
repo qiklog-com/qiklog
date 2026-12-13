@@ -44,6 +44,7 @@ builder.Services.AddCors(options =>
               .WithMethods("GET", "POST"));
 });
 builder.Services.AddSingleton<LinkCreateLimiter>();
+builder.Services.AddSingleton<LinkConnectionLimiter>();
 
 var app = builder.Build();
 

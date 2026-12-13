@@ -3,8 +3,11 @@ using System.Text;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
+using QikLog.Api.Links;
 using QikLog.Core;
 using QikLog.Core.Links;
+using QikLog.Infrastructure.Links;
 using Shouldly;
 using Xunit;
 
@@ -62,7 +65,8 @@ public sealed class LinkHubTests : IAsyncLifetime
     [InlineData("source:demo")]
     [InlineData("tenant:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa:source:demo")]
     [InlineData("")]
-    public async Task Given_no_credential_When_anything_but_a_link_id_is_asked_for_Then_it_is_refused(string id)
+    [InlineData("zzzzzzzzzzzz")]
+    public async Task Given_no_credential_When_anything_but_an_existing_link_is_asked_for_Then_it_is_refused(string id)
     {
         // Given
         await using var connection = Connect();
@@ -95,6 +99,47 @@ public sealed class LinkHubTests : IAsyncLifetime
 
         // When / Then
         (await connection.InvokeAsync<bool>("SubscribeLink", second)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Given_an_address_at_its_limit_When_one_connection_closes_Then_one_more_can_open()
+    {
+        // Given
+        var limiter = new LinkConnectionLimiter();
+        limiter.TryOpen("a", 2).ShouldBeTrue();
+        limiter.TryOpen("a", 2).ShouldBeTrue();
+        limiter.TryOpen("a", 2).ShouldBeFalse();
+        limiter.TryOpen("b", 2).ShouldBeTrue();
+
+        // When
+        limiter.Close("a");
+
+        // Then
+        limiter.TryOpen("a", 2).ShouldBeTrue();
+        limiter.TryOpen("a", 2).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Given_an_address_at_its_limit_When_it_connects_again_Then_the_connection_is_dropped()
+    {
+        // Given
+        var limiter = _factory.Services.GetRequiredService<LinkConnectionLimiter>();
+        var limit = new LogLinkOptions().ConnectionsPerIp;
+        for (var i = 0; i < limit; i++)
+            limiter.TryOpen("unknown", limit).ShouldBeTrue(); // TestServer has no remote address
+
+        // When
+        await using var connection = Connect();
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        connection.Closed += _ =>
+        {
+            closed.TrySetResult();
+            return Task.CompletedTask;
+        };
+        await connection.StartAsync();
+
+        // Then
+        await closed.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
     private HubConnection Connect() =>
