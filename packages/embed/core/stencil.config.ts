@@ -7,6 +7,7 @@ export const config: Config = {
   // Names the CDN entry: dist/qiklog-embed/qiklog-embed.esm.js
   namespace: 'qiklog-embed',
   // A warm cache changes minified names, and CI compares the committed bundle byte for byte.
+  // So does a missing src/components.d.ts, which is why that generated file is committed.
   enableCache: false,
   outputTargets: [
     // One script tag, from qiklog.com today and from an npm CDN later.
