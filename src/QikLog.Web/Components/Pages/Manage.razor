@@ -1,6 +1,7 @@
 @page "/manage"
 @rendermode InteractiveServer
 @attribute [Authorize]
+@using QikLog.Web.Demo
 @inject QikLog.Web.Services.QikLogApiClient Api
 @inject Microsoft.Extensions.Options.IOptions<QikLogOptions> Options
 
@@ -129,7 +130,7 @@
     <FluentDialogHeader><h3>Source ready</h3></FluentDialogHeader>
     <FluentDialogBody>
         <p>Use source <code>@_newSourceName</code> when ingesting, then open the tail page.</p>
-        <pre style="font-size: 0.8rem; overflow-x: auto; padding: 0.75rem; background: var(--neutral-fill-secondary-rest); border-radius: 4px;">@QikLog.Web.Services.IngestSnippet.Curl(Options.Value.ApiBaseUrl, _newSourceName)</pre>
+        <pre class="ql-terminal">@((MarkupString)CodeHighlighter.Highlight(QikLog.Web.Services.IngestSnippet.Curl(Options.Value.ApiBaseUrl, _newSourceName), CodeLanguage.Curl))</pre>
     </FluentDialogBody>
     <FluentDialogFooter>
         <FluentButton Appearance="Appearance.Outline" OnClick="@(() => _newSourceHelpHidden = true)">Close</FluentButton>

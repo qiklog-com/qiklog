@@ -237,6 +237,18 @@ h1:focus,
     overflow-x: auto;
 }
 
+/* Syntax colors from CodeHighlighter (Demo/CodeHighlighter.cs). */
+.ql-terminal .tok-cmd   { color: var(--ql-code-cmd); font-weight: 600; }
+.ql-terminal .tok-flag  { color: var(--ql-code-flag); }
+.ql-terminal .tok-url   { color: var(--ql-code-url); }
+.ql-terminal .tok-str   { color: var(--ql-code-str); }
+.ql-terminal .tok-key   { color: var(--ql-code-key); }
+.ql-terminal .tok-kw    { color: var(--ql-code-kw); }
+.ql-terminal .tok-type  { color: var(--ql-code-type); }
+.ql-terminal .tok-num   { color: var(--ql-code-num); }
+.ql-terminal .tok-var   { color: var(--ql-code-var); }
+.ql-terminal .tok-punct { color: var(--ql-code-punct); }
+
 .ql-terminal-prompt {
     color: var(--ql-accent-rust);
     user-select: none;

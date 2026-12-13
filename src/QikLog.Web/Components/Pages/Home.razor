@@ -63,7 +63,7 @@
                     </button>
                 }
             </div>
-            <pre class="ql-terminal">@if (_tab == DemoCodeTab.Curl) { <span class="ql-terminal-prompt">$ </span> }@Sample</pre>
+            <pre class="ql-terminal">@if (_tab == DemoCodeTab.Curl) { <span class="ql-terminal-prompt">$ </span> }@((MarkupString)CodeHighlighter.Highlight(Sample, CodeHighlighter.For(_tab)))</pre>
             <p class="ql-muted">
                 <a href="/signup">Create a free account to get your own key</a>
             </p>
