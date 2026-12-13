@@ -13,13 +13,22 @@ namespace QikLog.Web.Tests;
 
 public sealed class PlaygroundBehaviorTests : TestContext
 {
+    // Home is tested without its live tail. The real panel connects and re-renders on
+    // background threads, and bunit's Click() returns before the click has run when the
+    // renderer is busy, so asserts on the next line failed now and then.
+    private IRenderedComponent<Home> RenderHome()
+    {
+        ComponentFactories.AddStub<LiveTailPanel>();
+        return RenderComponent<Home>();
+    }
+
     [Fact]
     public void Given_message_and_level_When_send_clicked_Then_server_posts_them()
     {
         // Given: a draft with a control character and the Error chip
         var harness = new PlaygroundHarness();
         harness.Install(this);
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // When: the visitor sends
         cut.Find("input").Input("hello\nthere");
@@ -45,7 +54,7 @@ public sealed class PlaygroundBehaviorTests : TestContext
         harness.Install(this);
 
         // When: it renders
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // Then: the sample uses the private source and the public warning is gone
         cut.Markup.ShouldContain("demo-ab12");
@@ -62,7 +71,7 @@ public sealed class PlaygroundBehaviorTests : TestContext
         // Given: two successful sends
         var harness = new PlaygroundHarness();
         harness.Install(this);
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
         Send(cut, harness, "one");
         Send(cut, harness, "two");
         cut.Markup.ShouldNotContain("That's QikLog.");
@@ -83,7 +92,7 @@ public sealed class PlaygroundBehaviorTests : TestContext
         // Given: the static script
         var harness = new PlaygroundHarness();
         harness.Install(this);
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // When: the burst runs without waiting on the clock
         cut.Find("[data-action=simulate]").Click();
@@ -112,7 +121,7 @@ public sealed class PlaygroundBehaviorTests : TestContext
         harness.Install(this);
 
         // When: the page renders
-        var cut = RenderComponent<Home>();
+        var cut = RenderHome();
 
         // Then: both controls are disabled and the visit message is shown
         cut.Markup.ShouldContain("That's the limit for this visit.");
