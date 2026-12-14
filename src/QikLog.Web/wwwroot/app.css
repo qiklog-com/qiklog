@@ -610,7 +610,7 @@ h1:focus,
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.2rem 0.9rem;
     min-height: 2.5rem;
     padding: 0.4rem 0.6rem;
