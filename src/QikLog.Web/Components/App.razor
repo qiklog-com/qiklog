@@ -39,14 +39,19 @@
     </script>
     <script>
         // The live tail follows new lines while the viewer is at the bottom. Scrolling up to
-        // read pauses it; scrolling back to the bottom resumes it. force jumps down regardless.
+        // read pauses it; scrolling back down near the bottom resumes it, even while lines
+        // keep arriving. force jumps down regardless.
         window.qiklogTailFollow = function (viewport, force) {
             if (!viewport) return;
             if (!viewport.dataset.qlFollow) {
                 viewport.dataset.qlFollow = "1";
+                var last = viewport.scrollTop;
                 viewport.addEventListener("scroll", function () {
-                    var gap = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
-                    viewport.dataset.qlFollow = gap < 32 ? "1" : "0";
+                    var top = viewport.scrollTop;
+                    var gap = viewport.scrollHeight - top - viewport.clientHeight;
+                    if (top < last - 1 && gap > 32) viewport.dataset.qlFollow = "0";
+                    else if (top > last && gap < viewport.clientHeight / 2) viewport.dataset.qlFollow = "1";
+                    last = top;
                 }, { passive: true });
             }
             if (force || viewport.dataset.qlFollow === "1") {
