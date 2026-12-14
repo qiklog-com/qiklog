@@ -35,6 +35,7 @@ Replace `demo` with whatever `source` name you use when ingesting.
 - **Status badge** — SignalR connection state (`connected`, `reconnecting`, etc.)
 - **Auto-scroll** — follows new lines (toggle off to freeze the viewport)
 - **Clear** — empties the on-screen buffer (does not delete stored history)
+- **Group requests** — folds lines that share an `x-correlation-id` into one card per request, with SQL and stack traces highlighted. See [Tracing](/docs/tracing/#read-one-request).
 
 The on-screen buffer keeps the most recent **500** lines. Older lines drop from the view but remain in Postgres.
 

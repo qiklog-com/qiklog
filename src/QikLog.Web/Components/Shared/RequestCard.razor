@@ -1,0 +1,141 @@
+@using QikLog.Web.Tail
+@using System.Globalization
+
+@*
+  Every tail line of one request (one x-correlation-id) under one header:
+  method, path, status, duration, line count. Lines get a lane badge
+  (browser, server, sql), their offset into the request and a waterfall bar.
+  A failed request is red. The copy button copies the whole request as text.
+*@
+
+<section class="ql-req" data-failed="@(_failed ? "true" : "false")" data-trace="@Trace">
+    <div class="ql-req-head">
+        <button type="button"
+                class="ql-req-toggle"
+                aria-expanded="@(Open ? "true" : "false")"
+                @onclick="OnToggle">
+            <span class="ql-req-chev" aria-hidden="true">@(Open ? "▾" : "▸")</span>
+            <span class="ql-req-ts">@Time(_span.Start)</span>
+            <span class="ql-req-title">@_header.Title</span>
+            @if (_header.Status is { } status)
+            {
+                <span class="ql-req-status" data-failed="@(_failed ? "true" : "false")">@status</span>
+            }
+            @if (_header.DurationMs is { } ms)
+            {
+                <span class="ql-req-dur">@ms.ToString(CultureInfo.InvariantCulture)ms</span>
+            }
+            <span class="ql-req-summary">@Summary</span>
+        </button>
+        <button type="button"
+                class="ql-req-copy"
+                title="Copy this request"
+                aria-label="@($"Copy request {Trace}")"
+                data-copy="@_copy"
+                onclick="qiklogCopy(this)"><svg class="ql-icon-copy" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M3.5 10.5h-0.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v0.5" /></svg><svg class="ql-icon-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" /></svg></button>
+        @if (ShowChip)
+        {
+            <button type="button"
+                    class="ql-trace-chip ql-req-chip"
+                    data-color="@TailGrouping.ChipColor(Trace)"
+                    title="@($"Show only request {Trace}")"
+                    aria-label="@($"Show only request {Trace}")"
+                    @onclick="OnFilter">@ShortTrace</button>
+        }
+    </div>
+    @if (Open)
+    {
+        <div class="ql-req-lines">
+            @foreach (var line in _lines)
+            {
+                <div @key="line.Key" class="ql-req-line">
+                    <span class="ql-req-off">+@line.OffsetMs.ToString(CultureInfo.InvariantCulture)ms</span>
+                    <span class="ql-lane" data-lane="@line.Lane">@line.Lane</span>
+                    <span class="ql-tail-level" style="@LevelStyle(line.Entry.Level)">@LevelLabel(line.Entry.Level)</span>
+                    <TailMessage Message="@line.Entry.Message" StartOpen="@(line.Entry.Level >= QikLog.Core.LogLevel.Error)" />
+                    <span class="ql-req-bar" aria-hidden="true">
+                        <span class="ql-req-bar-fill" data-lane="@line.Lane" style="@($"left: {Pct(line.Left)}; width: {Pct(line.Width)};")"></span>
+                    </span>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    /// <summary>The request's correlation ID.</summary>
+    [Parameter, EditorRequired]
+    public string Trace { get; set; } = "";
+
+    /// <summary>The request's lines, in arrival order, each with the key its row renders under.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<(long Key, LogEntry Entry)> Lines { get; set; } = [];
+
+    /// <summary>Whether the card shows its lines.</summary>
+    [Parameter]
+    public bool Open { get; set; }
+
+    /// <summary>Show the colored ID chip that filters to this request.</summary>
+    [Parameter]
+    public bool ShowChip { get; set; } = true;
+
+    [Parameter]
+    public EventCallback OnToggle { get; set; }
+
+    [Parameter]
+    public EventCallback OnFilter { get; set; }
+
+    /// <summary>Formats a time for the viewer.</summary>
+    [Parameter, EditorRequired]
+    public Func<DateTimeOffset, string> Time { get; set; } = t => t.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+
+    [Parameter, EditorRequired]
+    public Func<QikLog.Core.LogLevel, string> LevelLabel { get; set; } = l => l.ToString();
+
+    [Parameter, EditorRequired]
+    public Func<QikLog.Core.LogLevel, string> LevelStyle { get; set; } = _ => "";
+
+    private sealed record Line(long Key, LogEntry Entry, string Lane, long OffsetMs, double Left, double Width);
+
+    private RequestHeader _header = new("", null, null);
+    private (DateTimeOffset Start, DateTimeOffset End) _span;
+    private bool _failed;
+    private string _copy = "";
+    private List<Line> _lines = [];
+    private int _errors;
+    private int _warnings;
+
+    private string ShortTrace => Trace.Length <= 6 ? Trace : Trace[^6..];
+
+    private string Summary
+    {
+        get
+        {
+            var text = _lines.Count == 1 ? "1 line" : $"{_lines.Count} lines";
+            if (_errors > 0)
+                text += _errors == 1 ? " · 1 error" : $" · {_errors} errors";
+            if (_warnings > 0)
+                text += _warnings == 1 ? " · 1 warning" : $" · {_warnings} warnings";
+            return text;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        var entries = Lines.Select(l => l.Entry).ToList();
+        _header = TailGrouping.HeaderOf(entries);
+        _failed = TailGrouping.Failed(entries, _header);
+        _span = entries.Count == 0 ? default : TailGrouping.Span(entries);
+        _errors = entries.Count(e => e.Level >= QikLog.Core.LogLevel.Error);
+        _warnings = entries.Count(e => e.Level == QikLog.Core.LogLevel.Warning);
+        _copy = TailGrouping.CopyText(Trace, entries, Time);
+        _lines = Lines.Select(l =>
+        {
+            var (left, width) = TailGrouping.Bar(l.Entry, _span.Start, _span.End);
+            var offset = (long)Math.Max(0, (l.Entry.Timestamp - _span.Start).TotalMilliseconds);
+            return new Line(l.Key, l.Entry, TailGrouping.LaneLabel(TailGrouping.LaneOf(l.Entry)), offset, left, width);
+        }).ToList();
+    }
+
+    private static string Pct(double value) => value.ToString("0.#", CultureInfo.InvariantCulture) + "%";
+}

@@ -238,16 +238,17 @@ h1:focus,
 }
 
 /* Syntax colors from CodeHighlighter (Demo/CodeHighlighter.cs). */
+.ql-tail-viewport .tok-cmd,
 .ql-terminal .tok-cmd   { color: var(--ql-code-cmd); font-weight: 600; }
-.ql-terminal .tok-flag  { color: var(--ql-code-flag); }
-.ql-terminal .tok-url   { color: var(--ql-code-url); }
-.ql-terminal .tok-str   { color: var(--ql-code-str); }
-.ql-terminal .tok-key   { color: var(--ql-code-key); }
-.ql-terminal .tok-kw    { color: var(--ql-code-kw); }
-.ql-terminal .tok-type  { color: var(--ql-code-type); }
-.ql-terminal .tok-num   { color: var(--ql-code-num); }
-.ql-terminal .tok-var   { color: var(--ql-code-var); }
-.ql-terminal .tok-punct { color: var(--ql-code-punct); }
+.ql-tail-viewport .tok-flag, .ql-terminal .tok-flag  { color: var(--ql-code-flag); }
+.ql-tail-viewport .tok-url, .ql-terminal .tok-url   { color: var(--ql-code-url); }
+.ql-tail-viewport .tok-str, .ql-terminal .tok-str   { color: var(--ql-code-str); }
+.ql-tail-viewport .tok-key, .ql-terminal .tok-key   { color: var(--ql-code-key); }
+.ql-tail-viewport .tok-kw, .ql-terminal .tok-kw    { color: var(--ql-code-kw); }
+.ql-tail-viewport .tok-type, .ql-terminal .tok-type  { color: var(--ql-code-type); }
+.ql-tail-viewport .tok-num, .ql-terminal .tok-num   { color: var(--ql-code-num); }
+.ql-tail-viewport .tok-var, .ql-terminal .tok-var   { color: var(--ql-code-var); }
+.ql-tail-viewport .tok-punct, .ql-terminal .tok-punct { color: var(--ql-code-punct); }
 
 .ql-terminal-prompt {
     color: var(--ql-accent-rust);
@@ -568,5 +569,224 @@ h1:focus,
     .ql-tail-title {
         font-size: 1.15rem;
         white-space: nowrap;
+    }
+}
+
+/* Live tail request cards: every line of one request under one header. */
+.ql-trace-chip[data-color] {
+    border-color: transparent;
+    color: var(--ql-surface-ink);
+    font-weight: 600;
+}
+
+.ql-trace-chip[data-color="0"] { background: var(--ql-chip-0); }
+.ql-trace-chip[data-color="1"] { background: var(--ql-chip-1); }
+.ql-trace-chip[data-color="2"] { background: var(--ql-chip-2); }
+.ql-trace-chip[data-color="3"] { background: var(--ql-chip-3); }
+.ql-trace-chip[data-color="4"] { background: var(--ql-chip-4); }
+.ql-trace-chip[data-color="5"] { background: var(--ql-chip-5); }
+
+.ql-req {
+    margin: 0.4rem 0;
+    border: 1px solid var(--ql-surface-elev2);
+    border-radius: var(--ql-radius-sm);
+    background: var(--ql-req-bg);
+}
+
+.ql-req[data-failed="true"] {
+    border-color: var(--ql-req-failed-border);
+    background: var(--ql-req-failed-bg);
+}
+
+.ql-req-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 0.6rem;
+}
+
+.ql-req-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.9rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    border: 0;
+    background: transparent;
+    color: var(--ql-text-fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ql-req-chev,
+.ql-req-ts,
+.ql-req-summary,
+.ql-req-off {
+    color: var(--ql-code-punct);
+}
+
+.ql-req-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ql-req-status {
+    font-weight: 600;
+    color: var(--ql-code-url);
+}
+
+.ql-req-status[data-failed="true"] {
+    padding: 0 0.35rem;
+    border-radius: 3px;
+    color: var(--ql-surface-ink);
+    background: var(--ql-req-failed-border);
+}
+
+.ql-req-dur {
+    color: var(--ql-text-fg-muted);
+}
+
+.ql-req-copy,
+.ql-tail-fold {
+    flex: none;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--ql-surface-border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ql-text-fg-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.ql-req-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    padding: 0;
+    border-color: transparent;
+}
+
+.ql-req-copy:hover,
+.ql-req-copy:focus-visible {
+    border-color: var(--ql-surface-border);
+    color: var(--ql-text-fg);
+}
+
+.ql-req-copy svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ql-req-copy .ql-icon-check,
+.ql-req-copy[data-copied] .ql-icon-copy {
+    display: none;
+}
+
+.ql-req-copy[data-copied] .ql-icon-check {
+    display: inline;
+    color: var(--ql-code-url);
+}
+
+.ql-req-chip {
+    margin-left: 0;
+    align-self: center;
+}
+
+.ql-req-lines {
+    padding: 0.25rem 0.6rem 0.5rem;
+    border-top: 1px solid var(--ql-surface-elev2);
+}
+
+.ql-req[data-failed="true"] .ql-req-lines {
+    border-top-color: var(--ql-req-failed-border);
+}
+
+.ql-req-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.75rem;
+    padding: 0.15rem 0;
+}
+
+.ql-req-off {
+    min-width: 4rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ql-lane {
+    min-width: 4.5rem;
+    padding: 0 0.3rem;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.ql-lane[data-lane="browser"] { color: var(--ql-lane-browser); }
+.ql-lane[data-lane="server"]  { color: var(--ql-lane-server); }
+.ql-lane[data-lane="sql"]     { color: var(--ql-lane-sql); }
+
+.ql-req-line .ql-tail-msg {
+    flex: 1 1 16rem;
+}
+
+.ql-req-bar {
+    position: relative;
+    flex: 0 0 9rem;
+    height: 0.5rem;
+    align-self: flex-start;
+    margin-top: 0.45em;
+    border-radius: 2px;
+    background: var(--ql-surface-elev1);
+}
+
+.ql-req-bar-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 3px;
+    border-radius: 2px;
+}
+
+.ql-req-bar-fill[data-lane="browser"] { background: var(--ql-lane-browser); }
+.ql-req-bar-fill[data-lane="server"]  { background: var(--ql-lane-server); }
+.ql-req-bar-fill[data-lane="sql"]     { background: var(--ql-lane-sql); }
+
+.ql-tail-fold {
+    margin-left: 0.5rem;
+}
+
+.ql-tail-detail {
+    margin: 0.3rem 0 0.2rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--ql-radius-sm);
+    background: var(--ql-req-detail-bg);
+    font: inherit;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .ql-req-bar {
+        display: none;
+    }
+
+    .ql-req-off {
+        min-width: 0;
     }
 }

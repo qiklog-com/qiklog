@@ -1,0 +1,64 @@
+@using QikLog.Web.Tail
+
+@*
+  One tail message. SQL and stack traces are highlighted. A message of more than one
+  line shows its first line, and the rest folds under a toggle; errors start open.
+*@
+
+@* No whitespace between the tags: .ql-tail-msg is pre-wrap, so it would show. *@
+<span class="ql-tail-msg"><span class="ql-tail-msg-first">@((MarkupString)LogSyntax.Highlight(_first, _kind))</span>@if (_rest is not null)
+{<button type="button" class="ql-tail-fold" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">@(_open ? "▾" : "▸") @FoldLabel</button>@if (_open)
+{<pre class="ql-tail-detail" data-kind="@_kind.ToString().ToLowerInvariant()">@((MarkupString)LogSyntax.Highlight(_rest, _kind))</pre>}}</span>
+
+@code {
+    /// <summary>The message text. Untrusted: it is only rendered through <see cref="LogSyntax"/>, which encodes it.</summary>
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = "";
+
+    /// <summary>When true, the folded part starts open (errors).</summary>
+    [Parameter]
+    public bool StartOpen { get; set; }
+
+    private string _seen = "";
+    private string _first = "";
+    private string? _rest;
+    private LogTextKind _kind;
+    private bool _open;
+    private bool _touched;
+
+    private string FoldLabel
+    {
+        get
+        {
+            var lines = _rest is null ? 0 : _rest.Count(c => c == '\n') + 1;
+            return _kind switch
+            {
+                LogTextKind.Sql => "SQL",
+                LogTextKind.StackTrace => $"stack trace, {Frames} frames",
+                _ => lines == 1 ? "1 more line" : $"{lines} more lines"
+            };
+        }
+    }
+
+    private int Frames => _rest is null ? 0 : _rest.Split('\n').Count(l => l.TrimStart().StartsWith("at ", StringComparison.Ordinal));
+
+    protected override void OnParametersSet()
+    {
+        if (!_touched)
+        {
+            _open = StartOpen;
+            _touched = true;
+        }
+
+        if (ReferenceEquals(_seen, Message))
+            return;
+
+        _seen = Message;
+        _kind = LogSyntax.KindOf(Message);
+        var nl = Message.IndexOf('\n');
+        _first = (nl < 0 ? Message : Message[..nl]).TrimEnd('\r');
+        _rest = nl < 0 ? null : Message[(nl + 1)..].TrimEnd();
+        if (_rest is { Length: 0 })
+            _rest = null;
+    }
+}

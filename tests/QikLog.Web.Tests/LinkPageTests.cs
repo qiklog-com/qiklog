@@ -122,7 +122,10 @@ public sealed class LinkPageTests : TestContext
              {"source":"s","level":"info","message":"no request","timestamp":"2026-12-12T20:59:05Z"}]
             """);
         var cut = RenderComponent<Link>(parameters => parameters.Add(p => p.Id, LinkId));
-        cut.FindAll(".ql-trace-chip").Select(c => c.TextContent).ShouldBe(["AAAA11", "AAAA11", "AAAA22"]);
+        // Then: one card per request, each with one chip; the line without an ID stays a row
+        cut.FindAll(".ql-req").Count.ShouldBe(2);
+        cut.FindAll(".ql-trace-chip").Select(c => c.TextContent).ShouldBe(["AAAA11", "AAAA22"]);
+        cut.Find(".ql-tail-row .ql-tail-msg").TextContent.ShouldBe("no request");
 
         // When
         cut.Find(".ql-trace-chip").Click();

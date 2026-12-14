@@ -64,6 +64,22 @@
   --ql-code-var:           #e8a0c8;
   --ql-code-punct:         #a99f94;
 
+  /* Live tail request cards: where a line came from, and one color per request ID.
+     Reuse the code colors, each at least 4.5:1 on --ql-surface-ink. */
+  --ql-lane-browser:       var(--ql-code-key);
+  --ql-lane-server:        var(--ql-code-str);
+  --ql-lane-sql:           var(--ql-code-kw);
+  --ql-req-bg:             #332e2a;
+  --ql-req-failed-bg:      #3d2a26;
+  --ql-req-failed-border:  #e07068;
+  --ql-req-detail-bg:      #241f1b;
+  --ql-chip-0:             var(--ql-code-type);
+  --ql-chip-1:             var(--ql-code-str);
+  --ql-chip-2:             var(--ql-code-key);
+  --ql-chip-3:             var(--ql-code-kw);
+  --ql-chip-4:             var(--ql-code-url);
+  --ql-chip-5:             var(--ql-code-var);
+
   /* Log level colors (used by Tail.razor) */
   --ql-level-trace:        #6e7681;
   --ql-level-debug:        #79c0ff;
