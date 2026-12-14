@@ -663,8 +663,37 @@ h1:focus,
     cursor: pointer;
 }
 
-.ql-req-copy[data-copied]::after {
-    content: "  copied";
+.ql-req-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    padding: 0;
+    border-color: transparent;
+}
+
+.ql-req-copy:hover,
+.ql-req-copy:focus-visible {
+    border-color: var(--ql-surface-border);
+    color: var(--ql-text-fg);
+}
+
+.ql-req-copy svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ql-req-copy .ql-icon-check,
+.ql-req-copy[data-copied] .ql-icon-copy {
+    display: none;
+}
+
+.ql-req-copy[data-copied] .ql-icon-check {
+    display: inline;
     color: var(--ql-code-url);
 }
 

@@ -76,6 +76,9 @@ public sealed class RequestCardTests : TestContext
         // Then
         var copy = cut.Find(".ql-req-copy");
         copy.GetAttribute("onclick").ShouldBe("qiklogCopy(this)");
+        copy.TextContent.Trim().ShouldBeEmpty();
+        copy.QuerySelector("svg.ql-icon-copy").ShouldNotBeNull();
+        copy.GetAttribute("aria-label").ShouldBe("Copy request 01M9RZ76Y4N1MVQ29ANK4T7Q2");
         var text = copy.GetAttribute("data-copy")!;
         text.ShouldStartWith("POST /api/cart/1/items · 500 · 212ms · 01M9RZ76Y4N1MVQ29ANK4T7Q2\n");
         text.ShouldContain("DbUpdateException: FOREIGN KEY constraint failed\n   at Cart.Add() in Program.cs:line 58");
