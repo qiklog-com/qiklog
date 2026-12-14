@@ -99,7 +99,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full detail.
 - **QikLog.Core**: domain models, validation, shared contracts. Referenced by everything.
 - **QikLog.Api**: ASP.NET Core 9 minimal API + SignalR hub. Ingest + real-time.
 - **QikLog.Web**: Blazor Server dashboard. Fluent UI Blazor components.
-- **QikLog.Cli**: single-file .NET tool. `qiklog send`, `qiklog watch`, `qiklog tail-file`. Install with `make install-cli`.
+- **QikLog.Cli**: single-file .NET tool. `qiklog tail <link>` (interactive, request cards), `qiklog send`, `qiklog watch`, `qiklog tail-file`. Install with `make install-cli`.
 - **QikLog.Serilog**: Serilog sink. `WriteTo.QikLog(apiUrl, apiKey, source)`. Published by hand with the Publish NuGet workflow, which also publishes `QikLog.Extensions.Logging`.
 
 ## Project plan

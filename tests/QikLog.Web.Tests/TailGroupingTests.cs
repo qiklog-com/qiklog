@@ -1,4 +1,5 @@
 using QikLog.Core;
+using QikLog.Core.Tail;
 using QikLog.Web.Tail;
 using Shouldly;
 using Xunit;

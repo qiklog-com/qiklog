@@ -1,6 +1,6 @@
 ---
 title: CLI
-description: qiklog send, watch, tail-file, and key management from the terminal.
+description: qiklog tail, send, watch, tail-file, and key management from the terminal.
 order: 9
 ---
 
@@ -10,7 +10,49 @@ The `qiklog` CLI ships and receives logs from your terminal — useful for scrip
 
 There is no public download yet. Until there is, send lines with [`curl`](/docs/ingest-api/) or [Serilog](/docs/serilog/), and watch them in the [live tail](/docs/live-tail/).
 
-## Global options
+## tail — follow a log link
+
+Follows a [log link](/docs/) live in your terminal. No account or key: the link is the secret.
+
+```bash
+qiklog tail https://qiklog.com/l/k7mq2x9d4fab
+```
+
+The full address, the `/raw` address, or just the 12-character id all work. It starts with the lines already on the link, then adds new ones as they land.
+
+Lines that share a request ID (the `x-correlation-id` the browser script and the .NET packages send) fold into one row per request: method, path, status and time. A failed request starts open. An EF Core command shows its SQL statement and how long it took, and a stack trace sits under its exception.
+
+| Key | Does |
+|-----|------|
+| `↑` `↓` or `j` `k` | Move between lines and requests |
+| `Enter` or click | Open or close a request |
+| `Space` or double-click | Details: every line in full, with a small timeline |
+| `v` or `Ctrl+O` | Show all folded SQL and stack traces |
+| `e` / `E` | Next or previous error |
+| `/` | Filter by text or request ID. `Esc` clears it |
+| `G` or `End` | Follow live lines again |
+| `y` | Copy the request, as the web tail's copy button does |
+| `o` | Open the link in the browser |
+| `?` | All keys |
+| `q` | Quit |
+
+The mouse wheel scrolls. To select text with the mouse, hold `Option` (macOS) or `Shift`, or start with `--no-mouse`.
+
+| Option | Description |
+|--------|-------------|
+| `--request` / `-r` | Only the lines of one request |
+| `--lines` / `-n` | How many stored lines to start with (default and most: 500) |
+| `--plain` | One line per log line, no screen. The default when the output is piped |
+
+Piped, it prints one line per log line and keeps following, so it works with `grep`:
+
+```bash
+qiklog tail k7mq2x9d4fab | grep -i error
+```
+
+`NO_COLOR` turns colours off.
+
+## Options for send, watch and tail-file
 
 | Option | Env var | Default | Description |
 |--------|---------|---------|-------------|

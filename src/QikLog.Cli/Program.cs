@@ -113,6 +113,46 @@ tailCommand.SetAction(async (parseResult, ct) =>
     return 0;
 });
 
+// `qiklog tail https://qiklog.com/l/abc...` follows a log link. No key: the link is the secret.
+var linkArgument = new Argument<string>("link") { Description = "The log link, or just its id" };
+var linkApiOption = new Option<string?>("--api") { Description = "API base URL (default: from the link)" };
+var linesOption = new Option<int>("--lines", "-n") { Description = "How many stored lines to start with (at most 500)", DefaultValueFactory = _ => 500 };
+var requestOption = new Option<string?>("--request", "-r") { Description = "Only the lines of one request (its correlation ID)" };
+var plainOption = new Option<bool>("--plain") { Description = "Print one line per log line instead of the interactive view (the default when piped)" };
+var noMouseOption = new Option<bool>("--no-mouse") { Description = "Leave the mouse to the terminal, for selecting text" };
+var linkTailCommand = new Command("tail", "Follow a log link live, with request cards that open and close");
+linkTailCommand.Arguments.Add(linkArgument);
+linkTailCommand.Options.Add(linkApiOption);
+linkTailCommand.Options.Add(linesOption);
+linkTailCommand.Options.Add(requestOption);
+linkTailCommand.Options.Add(plainOption);
+linkTailCommand.Options.Add(noMouseOption);
+linkTailCommand.SetAction(async (parseResult, ct) =>
+{
+    var link = parseResult.GetValue(linkArgument);
+    var target = QikLog.Cli.Tail.LinkTarget.Parse(link, parseResult.GetValue(linkApiOption));
+    if (target is null)
+    {
+        Console.Error.WriteLine($"not a log link: {link} (expected https://qiklog.com/l/<id> or the 12-character id)");
+        return 1;
+    }
+
+    var request = parseResult.GetValue(requestOption);
+    var correlation = CorrelationId.Normalize(request);
+    if (request is not null && correlation is null)
+    {
+        Console.Error.WriteLine($"not a request ID: {request}");
+        return 1;
+    }
+
+    var options = new QikLog.Cli.Tail.TailOptions(
+        Math.Clamp(parseResult.GetValue(linesOption), 1, 500),
+        correlation,
+        parseResult.GetValue(plainOption),
+        !parseResult.GetValue(noMouseOption));
+    return await QikLog.Cli.Tail.TailApp.RunAsync(target, options, ct);
+});
+
 // `qiklog key create --name "local dev"`
 var keyNameOption = new Option<string>("--name", "-n") { Description = "Key label", Required = true };
 var keyCreateCommand = new Command("create", "Create an API key via the dev endpoint (Development API only)");
@@ -146,6 +186,7 @@ keyCreateCommand.SetAction(async (parseResult, ct) =>
 
 var root = new RootCommand("QikLog CLI — send, watch, and ship logs from the terminal")
 {
+    linkTailCommand,
     sendCommand,
     watchCommand,
     tailCommand,
