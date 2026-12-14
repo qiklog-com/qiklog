@@ -17,7 +17,8 @@ public sealed class DemoIngestClient(
         string source,
         LogLevel level,
         string message,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? correlationId = null)
     {
         var key = DemoCredentials.Resolve(options.Value);
         if (string.IsNullOrWhiteSpace(key))
@@ -32,7 +33,10 @@ public sealed class DemoIngestClient(
         {
             source,
             level = DemoLevels.Wire(level),
-            message
+            message,
+            properties = correlationId is null
+                ? null
+                : new Dictionary<string, string> { [QikLog.Core.CorrelationId.PropertyName] = correlationId }
         });
 
         var response = await http.SendAsync(request, cancellationToken);

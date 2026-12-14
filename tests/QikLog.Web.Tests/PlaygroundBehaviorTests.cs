@@ -97,14 +97,23 @@ public sealed class PlaygroundBehaviorTests : TestContext
         // When: the burst runs without waiting on the clock
         cut.Find("[data-action=simulate]").Click();
 
-        // Then: eight posts, the three examples, and 375 ms gaps
+        // Then: eight posts in script order, with 375 ms gaps
         harness.Ingest.Sent.Count.ShouldBe(8);
         harness.Ingest.Sent.Select(item => item.Message).ShouldBe(DemoScript.Lines.Select(line => line.Message));
-        harness.Ingest.Sent.ShouldContain(item => item.Message == "200 GET /api/orders 24ms");
-        harness.Ingest.Sent.ShouldContain(item => item.Message == "WARN slow query orders_by_customer 812ms");
-        harness.Ingest.Sent.ShouldContain(item => item.Message == "ERROR 500 POST /checkout NullReferenceException");
+        harness.Ingest.Sent.ShouldContain(item => item.Message == "GET /api/orders 200 790ms");
+        harness.Ingest.Sent.ShouldContain(item => item.Message == "POST /checkout 500 1160ms");
         harness.Pacer.Delays.Count.ShouldBe(7);
         harness.Pacer.Delays.ShouldAllBe(delay => delay == DemoScript.Gap);
+
+        // Then: two requests, each with its own ID on all its lines, and one line with none
+        var ids = harness.Ingest.Correlations;
+        ids[0].ShouldNotBeNull();
+        ids[0..3].ShouldAllBe(id => id == ids[0]);
+        ids[3].ShouldNotBeNull();
+        ids[3].ShouldNotBe(ids[0]);
+        ids[3..7].ShouldAllBe(id => id == ids[3]);
+        ids[7].ShouldBeNull();
+        QikLog.Core.CorrelationId.Normalize(ids[0]).ShouldBe(ids[0]);
     }
 
     [Fact]

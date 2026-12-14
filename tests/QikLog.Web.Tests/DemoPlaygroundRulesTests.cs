@@ -169,6 +169,29 @@ public sealed class DemoPlaygroundRulesTests
         handler.Request.Headers.Authorization.ShouldBe(new AuthenticationHeaderValue("Bearer", demoKey));
     }
 
+    [Fact]
+    public async Task Given_a_correlation_id_When_posting_Then_it_is_sent_as_the_CorrelationId_property()
+    {
+        // Given
+        var handler = new CaptureHandler();
+        var client = new DemoIngestClient(
+            new HttpClient(handler) { BaseAddress = new Uri("http://api.test/") },
+            Options.Create(new QikLogOptions { Demo = new DemoOptions { ApiKey = "ql_demo_secret_value" } }),
+            NullLogger<DemoIngestClient>.Instance);
+
+        // When: one line with an ID, one without
+        await client.SendAsync("demo-ab12", LogLevel.Info, "with id", CancellationToken.None, "01M9RZ76Y4N1MVQ29AN89X9AE4");
+        var withId = handler.Body;
+        await client.SendAsync("demo-ab12", LogLevel.Info, "without", CancellationToken.None);
+
+        // Then
+        using var json = System.Text.Json.JsonDocument.Parse(withId!);
+        json.RootElement.GetProperty("properties").GetProperty("CorrelationId").GetString()
+            .ShouldBe("01M9RZ76Y4N1MVQ29AN89X9AE4");
+        using var plain = System.Text.Json.JsonDocument.Parse(handler.Body!);
+        plain.RootElement.GetProperty("properties").ValueKind.ShouldBe(System.Text.Json.JsonValueKind.Null);
+    }
+
     private static DemoRateGate Gate(DemoIpWindow window, ManualTimeProvider time, string? ip) =>
         new(new DemoSession("demo-gate", ip), window, time);
 
@@ -212,12 +235,15 @@ public sealed class DemoPlaygroundRulesTests
     {
         public HttpRequestMessage? Request { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        public string? Body { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             Request = request;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Accepted));
+            Body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.Accepted);
         }
     }
 }
