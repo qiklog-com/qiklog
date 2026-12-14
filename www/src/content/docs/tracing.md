@@ -165,7 +165,14 @@ With Dapper or plain ADO.NET there is no such line. Log one yourself next to the
 
 ## Read one request
 
-In the live tail, click the ID at the end of a line. Only that request stays. **Show all lines** goes back.
+In the live tail, every line that shares an ID folds into one card. Its header reads like `GET /api/cart/1 200 74ms 4 lines`, taken from the browser's line for that request.
+
+- Click the header to open or close the card. Failed requests are red and start open, with their SQL and stack trace showing.
+- Each line has a **browser**, **server** or **sql** badge, its time into the request, and a bar that shows when it ran.
+- **Copy** puts the whole request on your clipboard as text, ready to paste into an issue or a chat.
+- Click the colored ID to keep only that request. **Show all lines** goes back.
+
+Turn off **Group requests** to see plain lines in arrival order.
 
 From a terminal or a coding agent:
 
