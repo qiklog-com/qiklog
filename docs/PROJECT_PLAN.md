@@ -14,7 +14,7 @@ These are complete in the initial commit and verify the end-to-end pipe.
 - [x] `POST /v1/logs` ingest endpoint
 - [x] SignalR `LogHub` with source-based grouping
 - [x] Blazor `Tail.razor` page with auto-scroll, clear, status indicator
-- [x] CLI `qiklog send` and `qiklog tail-file` commands
+- [x] CLI `qlog send` and `qlog tail-file` commands
 - [x] Docker Compose with Postgres + Redis + API + Web
 - [x] GitHub Actions CI (build + test + Docker build)
 - [x] README quickstart that proves the demo works
@@ -52,8 +52,8 @@ These are complete in the initial commit and verify the end-to-end pipe.
 
 - [ ] **#40** `QikLog.Logging` NuGet — `ILogger` provider
 - [ ] **#41** `@qiklog/node` npm package
-- [ ] **#42** Homebrew formula for `qiklog` CLI
-- [ ] **#43** Scoop manifest for `qiklog` CLI (Windows)
+- [ ] **#42** Homebrew formula for `qlog` CLI
+- [ ] **#43** Scoop manifest for `qlog` CLI (Windows)
 - [ ] **#44** Self-hostable Docker image bundle + docs
 
 ## Cross-cutting

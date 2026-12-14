@@ -78,7 +78,7 @@ public sealed class WatchTimingTests(ITestOutputHelper output)
     [TimingFact]
     public async Task Measure_same_machine_send_to_signalr_receive_latency()
     {
-        // Given: watch subscribed; single-process clock; CLI LogSender (same as `qiklog send`)
+        // Given: watch subscribed; single-process clock; CLI LogSender (same as `qlog send`)
         var api = SmokeEnvironment.ApiUrl;
         var key = SmokeEnvironment.ApiKey!;
         var source = $"timing-{Guid.NewGuid():N}"[..16];

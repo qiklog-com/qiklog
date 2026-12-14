@@ -35,7 +35,7 @@ Switching costs are low if we ever want raw SSE for a non-.NET client; ASP.NET C
 
 ```
 ┌─────────────┐    POST /v1/logs    ┌─────────────┐    Group broadcast    ┌─────────────┐
-│  qiklog CLI │ ──────────────────► │ QikLog.Api  │ ───────────────────►  │ QikLog.Web  │
+│  qlog CLI   │ ──────────────────► │ QikLog.Api  │ ───────────────────►  │ QikLog.Web  │
 │  / ILogger  │                     │  + LogHub   │                       │  (Blazor)   │
 │  / curl     │                     └──────┬──────┘                       └─────────────┘
 └─────────────┘                            │

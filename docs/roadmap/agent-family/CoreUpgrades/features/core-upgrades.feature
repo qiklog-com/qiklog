@@ -44,8 +44,8 @@ Feature: x402 payment gate
 
 Feature: Local serve mode
 
-  Scenario: qiklog serve starts without Docker
+  Scenario: qlog serve starts without Docker
     Given the CLI is installed
-    When the user runs qiklog serve
+    When the user runs qlog serve
     Then the API and dashboard start on localhost using SQLite
     And a log can be posted and appears in the tail

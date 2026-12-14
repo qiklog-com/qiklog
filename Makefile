@@ -96,7 +96,7 @@ help: ## Show this help
 		awk 'BEGIN {FS = ":.*## "}; {printf "  $(CYAN)%-18s$(RESET) %s\n", $$1, $$2}'
 	@printf '\n$(DIM)Examples:$(RESET)\n'
 	@printf '  make up-d          $(DIM)# stack in background$(RESET)\n'
-	@printf '  make install-cli   $(DIM)# qiklog on PATH ($(PREFIX))$(RESET)\n'
+	@printf '  make install-cli   $(DIM)# qlog on PATH ($(PREFIX))$(RESET)\n'
 	@printf '  make demo          $(DIM)# POST a test log$(RESET)\n'
 	@printf '  make azure         $(DIM)# setup + deploy$(RESET)\n\n'
 
@@ -155,20 +155,20 @@ clean: ## Remove bin/obj and dotnet artifacts
 	@dotnet clean $(SLN) -c $(CONFIG) --verbosity quiet 2>/dev/null || true
 	$(call ok,Clean complete)
 
-install-cli: ## Publish single-file qiklog and install to PREFIX (default: ~/.local/bin)
-	$(call banner,Install CLI → $(PREFIX)/qiklog)
+install-cli: ## Publish single-file qlog and install to PREFIX (default: ~/.local/bin)
+	$(call banner,Install CLI → $(PREFIX)/qlog)
 	$(call step,dotnet publish $(CLI_PROJ) -c $(CONFIG) -r $(CLI_RID))
 	@dotnet publish $(CLI_PROJ) -c $(CONFIG) -r $(CLI_RID) --self-contained true \
 		-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
 		-o $(CLI_PUBLISH)
-	@test -x $(CLI_PUBLISH)/qiklog || { $(fail) "publish did not produce $(CLI_PUBLISH)/qiklog"; exit 1; }
+	@test -x $(CLI_PUBLISH)/qlog || { $(fail) "publish did not produce $(CLI_PUBLISH)/qlog"; exit 1; }
 	@mkdir -p $(PREFIX)
-	@install -m 755 $(CLI_PUBLISH)/qiklog $(PREFIX)/qiklog
+	@install -m 755 $(CLI_PUBLISH)/qlog $(PREFIX)/qlog
 	@case ":$$PATH:" in *":$(PREFIX):"*) ;; *) \
-		$(call warn,$(PREFIX) is not on PATH — add it to your shell profile, e.g. export PATH=\"$(PREFIX):$$PATH\");; \
+		printf '  $(PREFIX) is not on PATH. Add it to your shell profile: export PATH="$(PREFIX):$$PATH"\n';; \
 	esac
-	$(call ok,Installed $(PREFIX)/qiklog ($(CLI_RID)))
-	@$(PREFIX)/qiklog --help >/dev/null && printf '  $(DIM)try: qiklog --help$(RESET)\n'
+	$(call ok,Installed $(PREFIX)/qlog ($(CLI_RID)))
+	@$(PREFIX)/qlog --help >/dev/null && printf '  $(DIM)try: qlog --help$(RESET)\n'
 
 pack-serilog: ## Pack QikLog.Serilog nupkg into artifacts/nuget (does not publish)
 	$(call banner,Pack QikLog.Serilog)
@@ -187,13 +187,15 @@ pack-skill: ## Copy the skill from SKILL_REPO (qiklog-com/claude-plugin) into ww
 	@python3 $(ROOT)/scripts/package-skill.py $(SKILL_REPO)
 	$(call ok,Downloads in www/public/skills)
 
-uninstall-cli: ## Remove qiklog from PREFIX
+uninstall-cli: ## Remove qlog (and the old qiklog command) from PREFIX
 	$(call banner,Uninstall CLI)
-	@if [ -e $(PREFIX)/qiklog ]; then \
-		rm -f $(PREFIX)/qiklog; \
-		$(call ok,Removed $(PREFIX)/qiklog); \
+	@if [ -e $(PREFIX)/qlog ]; then \
+		rm -f $(PREFIX)/qlog && printf '  removed $(PREFIX)/qlog\n'; \
 	else \
-		$(call warn,Nothing to remove at $(PREFIX)/qiklog); \
+		printf '  nothing to remove at $(PREFIX)/qlog\n'; \
+	fi
+	@if [ -e $(PREFIX)/qiklog ]; then \
+		rm -f $(PREFIX)/qiklog && printf '  removed the old $(PREFIX)/qiklog\n'; \
 	fi
 
 # ── Docker Compose ────────────────────────────────────────────────────────────

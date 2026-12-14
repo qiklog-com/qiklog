@@ -9,7 +9,7 @@ namespace QikLog.Cli.Tail;
 internal sealed record TailOptions(int Lines, string? Correlation, bool Plain, bool Mouse);
 
 /// <summary>
-/// <c>qiklog tail LINK</c>: follows a log link in the terminal. In a terminal it is a full-screen
+/// <c>qlog tail LINK</c>: follows a log link in the terminal. In a terminal it is a full-screen
 /// view with request cards; piped, or with <c>--plain</c>, it prints one line per log line.
 /// </summary>
 internal static class TailApp

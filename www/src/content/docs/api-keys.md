@@ -52,7 +52,7 @@ curl -X POST https://api.qiklog.com/v1/logs \
 
 ```bash
 export QIKLOG_API_KEY=ql_your_full_key_here
-qiklog send -s demo -m "hello"
+qlog send -s demo -m "hello"
 ```
 
 ## Security notes

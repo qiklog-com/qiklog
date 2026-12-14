@@ -24,7 +24,7 @@ open https://qiklog.com/l/k7mq2x9d4fab                 # watch it, live
 - **A link is unlisted, not private.** It lasts 24 hours and holds 500 lines. Do not log secrets to it.
 - **Plain text for terminals and coding agents:** `curl https://qiklog.com/l/k7mq2x9d4fab/raw`
 - **An account makes it private and permanent:** your own sources and API keys. Free up to 10,000 lines a month; Pro is $9/mo for 500,000.
-- **.NET first:** a Serilog sink (`WriteTo.QikLog(...)`) and a `qiklog` CLI.
+- **.NET first:** a Serilog sink (`WriteTo.QikLog(...)`) and a `qlog` CLI.
 
 Monitoring suites are for when it is serious. QikLog is for right now.
 
@@ -99,7 +99,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full detail.
 - **QikLog.Core**: domain models, validation, shared contracts. Referenced by everything.
 - **QikLog.Api**: ASP.NET Core 9 minimal API + SignalR hub. Ingest + real-time.
 - **QikLog.Web**: Blazor Server dashboard. Fluent UI Blazor components.
-- **QikLog.Cli**: single-file .NET tool. `qiklog tail <link>` (interactive, request cards), `qiklog send`, `qiklog watch`, `qiklog tail-file`. Install with `make install-cli`.
+- **QikLog.Cli**: single-file .NET tool. `qlog tail <link>` (interactive, request cards), `qlog send`, `qlog watch`, `qlog tail-file`. Install with `make install-cli`.
 - **QikLog.Serilog**: Serilog sink. `WriteTo.QikLog(apiUrl, apiKey, source)`. Published by hand with the Publish NuGet workflow, which also publishes `QikLog.Extensions.Logging`.
 
 ## Project plan
