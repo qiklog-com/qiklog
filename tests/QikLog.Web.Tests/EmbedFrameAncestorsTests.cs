@@ -28,7 +28,7 @@ public sealed class EmbedFrameAncestorsTests
     {
         // Given: appsettings.json as shipped
         await using var factory = new WebFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateHttpsClient();
 
         // When
         using var response = await client.GetAsync("/embed/l/k7mq2x9d4fab");
@@ -42,7 +42,7 @@ public sealed class EmbedFrameAncestorsTests
     public async Task Given_shipped_settings_When_a_source_embed_is_requested_Then_csp_allows_the_same_origins()
     {
         await using var factory = new WebFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateHttpsClient();
 
         using var response = await client.GetAsync("/embed/tail/demo?theme=dark");
 
@@ -55,7 +55,7 @@ public sealed class EmbedFrameAncestorsTests
     public async Task Given_shipped_settings_When_a_dashboard_page_is_requested_Then_only_qiklog_may_frame_it()
     {
         await using var factory = new WebFactory();
-        using var client = factory.CreateClient();
+        using var client = factory.CreateHttpsClient();
 
         using var response = await client.GetAsync("/");
 
@@ -73,7 +73,7 @@ public sealed class EmbedFrameAncestorsTests
             for (var i = 1; i < ShippedOrigins.Length; i++)
                 builder.UseSetting($"Embed:FrameAncestors:{i}", "");
         });
-        using var client = factory.CreateClient();
+        using var client = factory.CreateHttpsClient();
 
         using var response = await client.GetAsync("/embed/l/k7mq2x9d4fab");
 
@@ -123,6 +123,10 @@ public sealed class EmbedFrameAncestorsTests
     private sealed class WebFactory(Action<IWebHostBuilder>? configure = null) : WebApplicationFactory<Program>
     {
         private readonly string _keysPath = Path.Combine(Path.GetTempPath(), $"qiklog-web-csp-{Guid.NewGuid():N}");
+
+        /// <summary>HTTPS like production: outside Development the antiforgery cookie is Secure-only.</summary>
+        public HttpClient CreateHttpsClient() =>
+            CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
