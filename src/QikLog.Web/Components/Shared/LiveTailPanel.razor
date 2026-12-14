@@ -493,12 +493,7 @@
             .WithAutomaticReconnect()
             .Build();
 
-        hub.On<LogEntry>("LogReceived", entry =>
-        {
-            if (LineArrived.HasDelegate)
-                _ = LineArrived.InvokeAsync(entry);
-            _incoming.Enqueue(entry);
-        });
+        hub.On<LogEntry>("LogReceived", Receive);
         hub.Reconnected += _ => InvokeAsync(StateHasChanged);
         hub.Reconnecting += _ => InvokeAsync(StateHasChanged);
         hub.Closed += _ => InvokeAsync(StateHasChanged);
@@ -570,6 +565,30 @@
         LogLevel.Critical => "color: var(--ql-level-critical); text-shadow: 0 0 4px var(--ql-accent-teal-glow);",
         _ => ""
     };
+
+    /// <summary>
+    /// Takes a line from the hub. SignalR calls this on its own thread, not the circuit's:
+    /// the line is queued first, and the parent's callback runs on the circuit's dispatcher,
+    /// because an EventCallback re-renders its receiver and throws off the dispatcher.
+    /// </summary>
+    internal void Receive(LogEntry entry)
+    {
+        _incoming.Enqueue(entry);
+        if (!LineArrived.HasDelegate)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                await LineArrived.InvokeAsync(entry);
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning(ex, "LineArrived handler failed for source {Source}", Source);
+            }
+        });
+    }
 
     /// <summary>Appends a row the way a flushed SignalR line would. Tests use this.</summary>
     internal void AppendForTests(LogEntry entry)
