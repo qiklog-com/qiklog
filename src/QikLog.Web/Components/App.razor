@@ -27,6 +27,13 @@
     <script>
         // The tail renders on the server; it asks the browser for its UTC offset to show local times.
         window.qiklogTimezoneOffset = function () { return new Date().getTimezoneOffset(); };
+        // A request card's Copy button: copy its text and mark the button for a moment.
+        window.qiklogCopy = function (button) {
+            navigator.clipboard.writeText(button.dataset.copy || "").then(function () {
+                button.setAttribute("data-copied", "");
+                setTimeout(function () { button.removeAttribute("data-copied"); }, 1500);
+            });
+        };
     </script>
     <script src="_framework/blazor.web.js"></script>
 </body>

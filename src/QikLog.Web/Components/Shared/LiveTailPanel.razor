@@ -10,6 +10,7 @@
 @inject IJSRuntime JS
 @inject ILogger<LiveTailPanel> Log
 @using QikLog.Web.Demo
+@using QikLog.Web.Tail
 
 @*
   Shared live-tail panel used by /tail/{source} and /embed/tail/{source}.
@@ -42,6 +43,7 @@
             {
                 <FluentSwitch @bind-Value="@AutoScroll">Auto-scroll</FluentSwitch>
                 <FluentSwitch @bind-Value="@ShowHistory">History</FluentSwitch>
+                <FluentSwitch @bind-Value="@GroupRequests">Group requests</FluentSwitch>
                 <FluentButton OnClick="ClearBuffer">Clear</FluentButton>
             }
         </FluentStack>
@@ -92,25 +94,35 @@
                 }
                 else
                 {
-                    @foreach (var row in VisibleRows)
+                    @if (Grouped)
                     {
-                        <div @key="row.Sequence" class="ql-tail-row">
-                            <span class="ql-tail-ts">@LocalTime(row.Entry.Timestamp)</span>
-                            <span class="ql-tail-level" style="@LevelStyle(row.Entry.Level)">@LevelLabel(row.Entry.Level)</span>
-                            <span class="ql-tail-msg">@row.Entry.Message</span>
-                            @if (!Compact && row.Trace is { } trace)
+                        @foreach (var item in TailGrouping.Build(VisibleRows, row => row.Trace))
+                        {
+                            @if (item is TailItem<LogRow>.Group group)
                             {
-                                <button type="button"
-                                        class="ql-trace-chip"
-                                        title="@($"Show only request {trace}")"
-                                        aria-label="@($"Show only request {trace}")"
-                                        @onclick="() => _trace = trace">@ShortTrace(trace)</button>
+                                <RequestCard @key="group.Trace"
+                                             Trace="@group.Trace"
+                                             Lines="@group.Rows.Select(r => (r.Sequence, r.Entry)).ToList()"
+                                             Open="@IsOpen(group)"
+                                             ShowChip="@(_trace is null)"
+                                             OnToggle="() => Toggle(group)"
+                                             OnFilter="() => _trace = group.Trace"
+                                             Time="LocalTime"
+                                             LevelLabel="LevelLabel"
+                                             LevelStyle="LevelStyle" />
                             }
-                            @if (!string.IsNullOrEmpty(row.Note))
+                            else if (item is TailItem<LogRow>.Single single)
                             {
-                                <span class="ql-tail-latency">@row.Note</span>
+                                @TailRow(single.Row)
                             }
-                        </div>
+                        }
+                    }
+                    else
+                    {
+                        @foreach (var row in VisibleRows)
+                        {
+                            @TailRow(row)
+                        }
                     }
                 }
             </div>
@@ -208,6 +220,55 @@
     private string? _trace;
     private string? _theme;
     private string? _correlation;
+
+    /// <summary>Cards the viewer opened or closed by hand. Others follow <see cref="IsOpen"/>'s default.</summary>
+    private readonly Dictionary<string, bool> _open = new(StringComparer.Ordinal);
+
+    private bool GroupRequests { get; set; } = true;
+
+    /// <summary>Request cards are for the full tail. Embeds and the playground keep flat rows.</summary>
+    private bool Grouped => !Compact && GroupRequests;
+
+    /// <summary>
+    /// Open when the viewer opened it, else when it failed, is the newest request,
+    /// or is the one request being shown.
+    /// </summary>
+    private bool IsOpen(TailItem<LogRow>.Group group)
+    {
+        if (_open.TryGetValue(group.Trace, out var open))
+            return open;
+
+        if (_trace == group.Trace || _entries.LastOrDefault(r => r.Trace is not null)?.Trace == group.Trace)
+            return true;
+
+        var entries = group.Rows.Select(r => r.Entry).ToList();
+        return TailGrouping.Failed(entries, TailGrouping.HeaderOf(entries));
+    }
+
+    private void Toggle(TailItem<LogRow>.Group group) => _open[group.Trace] = !IsOpen(group);
+
+    /// <summary>One flat row: time, level, message, ID chip.</summary>
+    private RenderFragment TailRow(LogRow row) => __builder =>
+    {
+        <div @key="row.Sequence" class="ql-tail-row">
+            <span class="ql-tail-ts">@LocalTime(row.Entry.Timestamp)</span>
+            <span class="ql-tail-level" style="@LevelStyle(row.Entry.Level)">@LevelLabel(row.Entry.Level)</span>
+            <TailMessage Message="@row.Entry.Message" StartOpen="@(row.Entry.Level >= LogLevel.Error)" />
+            @if (!Compact && row.Trace is { } trace)
+            {
+                <button type="button"
+                        class="ql-trace-chip"
+                        data-color="@TailGrouping.ChipColor(trace)"
+                        title="@($"Show only request {trace}")"
+                        aria-label="@($"Show only request {trace}")"
+                        @onclick="() => _trace = trace">@ShortTrace(trace)</button>
+            }
+            @if (!string.IsNullOrEmpty(row.Note))
+            {
+                <span class="ql-tail-latency">@row.Note</span>
+            }
+        </div>
+    };
 
     private IEnumerable<LogRow> VisibleRows =>
         _trace is null ? _entries : _entries.Where(row => row.Trace == _trace);
@@ -459,6 +520,7 @@
 
         _entries.Clear();
         _trace = _correlation;
+        _open.Clear();
         _historyLoaded = 0;
         StateHasChanged();
     }
