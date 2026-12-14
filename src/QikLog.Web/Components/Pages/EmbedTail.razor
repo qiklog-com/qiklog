@@ -6,9 +6,16 @@
 <PageTitle>live @Source &middot; QikLog</PageTitle>
 
 @* Viewport fills the iframe minus the LIVE header row, card border, and root padding
-   (~60px measured), so the frame document itself never scrolls. Only the log list does. *@
-<LiveTailPanel Source="@Source" Compact="true" NotifyEmbed="true" ViewportHeight="calc(100vh - 4rem)" />
+   (~60px measured), so the frame document itself never scrolls. Only the log list does.
+   Takes the same ?theme= and ?correlation= as /embed/l/{id}. *@
+<LiveTailPanel Source="@Source" Compact="true" NotifyEmbed="true"
+               Theme="@Theme" Correlation="@Correlation"
+               ViewportHeight="@(Correlation is null ? "calc(100vh - 4rem)" : "calc(100vh - 6rem)")" />
 
 @code {
     [Parameter] public string Source { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "theme")] public string? Theme { get; set; }
+
+    [SupplyParameterFromQuery(Name = "correlation")] public string? Correlation { get; set; }
 }

@@ -43,7 +43,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddAntiforgery(options =>
 {
-    // CSP frame-ancestors (set on AddInteractiveServerRenderMode) replaces XFO.
+    // CSP frame-ancestors (UseEmbedFrameAncestors) replaces XFO.
     options.SuppressXFrameOptionsHeader = true;
     // Cross-origin iframe (www → app) needs SameSite=None for the circuit cookie.
     // Secure+None is production-only; local HTTP iframes keep the default Lax cookie.
@@ -104,6 +104,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 
+// CSP frame-ancestors: /embed/* may be framed by the configured origins (Embed:FrameAncestors),
+// every other page only by QikLog itself. Replaces X-Frame-Options (suppressed above).
+var embedFrameAncestors = EmbedFrameAncestors.Clean(
+    app.Configuration.GetSection(EmbedOptions.SectionName).Get<EmbedOptions>()?.FrameAncestors);
+app.UseEmbedFrameAncestors(embedFrameAncestors);
+
 // Always on: [Authorize] pages need the authorization middleware even when OIDC is off
 // (then the default policy allows everyone; see AddQikLogWebAuth).
 app.UseAuthentication();
@@ -152,13 +158,12 @@ app.MapGet("/healthz", async (IServiceProvider services, CancellationToken cance
 })
 .AllowAnonymous();
 
-// Marketing www iframes /embed/tail/{source}. Default is frame-ancestors 'self',
-// which blocks www.qiklog.com. Policy is applied by interactive server render mode.
+// Host sites iframe /embed/tail/{source} and /embed/l/{id}. The render mode's own
+// frame-ancestors header is turned off; UseEmbedFrameAncestors sets it per path instead.
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode(options =>
     {
-        options.ContentSecurityFrameAncestorsPolicy =
-            "'self' https://www.qiklog.com https://qiklog.com http://localhost:4321 http://127.0.0.1:4321";
+        options.ContentSecurityFrameAncestorsPolicy = null;
     });
 
 app.Run();

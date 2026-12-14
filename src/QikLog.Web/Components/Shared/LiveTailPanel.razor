@@ -16,7 +16,7 @@
   One SignalR client implementation; pages only choose chrome density.
 *@
 
-<div class="@(Compact ? "ql-live-tail ql-live-tail-compact" : "ql-live-tail")">
+<div class="@(Compact ? "ql-live-tail ql-live-tail-compact" : "ql-live-tail")" data-ql-theme="@_theme">
     <FluentStack Orientation="Orientation.Vertical" VerticalGap="@(Compact ? 8 : 12)" Class="@(Compact ? null : "ql-page-wide")">
         <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" VerticalAlignment="VerticalAlignment.Center">
             @if (!Compact)
@@ -64,16 +64,23 @@
         {
             <div class="ql-trace-bar" data-trace-filter>
                 <span>Showing one request: <code>@_trace</code></span>
-                <button type="button" class="ql-trace-clear" @onclick="() => _trace = null">Show all lines</button>
+                @if (_correlation is null)
+                {
+                    <button type="button" class="ql-trace-clear" @onclick="() => _trace = null">Show all lines</button>
+                }
             </div>
         }
 
-        <FluentCard Style="padding: 0; background: var(--ql-surface-ink); color: var(--ql-text-fg); border: 1px solid var(--ql-surface-border);">
+        <FluentCard Class="ql-tail-card" Style="padding: 0; background: var(--ql-tail-bg, var(--ql-surface-ink)); color: var(--ql-tail-fg, var(--ql-text-fg)); border: 1px solid var(--ql-tail-border, var(--ql-surface-border));">
             <div id="tail-viewport" class="ql-tail-viewport" style="@ViewportStyle">
-                @if (_entries.Count == 0)
+                @if (!VisibleRows.Any())
                 {
                     <div style="opacity: 0.6; padding: 1rem;">
-                        @if (LinkId is null)
+                        @if (_correlation is not null)
+                        {
+                            <text>Waiting for request <code>@_correlation</code>...</text>
+                        }
+                        else if (LinkId is null)
                         {
                             <text>Waiting for logs on source <code>@Source</code>...</text>
                         }
@@ -165,6 +172,20 @@
     [Parameter]
     public bool NotifyEmbed { get; set; }
 
+    /// <summary>
+    /// Color mode for embeds: <c>light</c> or <c>dark</c> to match the host page, or null for
+    /// the default (light frame, dark log card). Anything else is treated as null.
+    /// </summary>
+    [Parameter]
+    public string? Theme { get; set; }
+
+    /// <summary>
+    /// When set, only lines of this request (its x-correlation-id) are shown and sent to the
+    /// parent window, and the filter cannot be cleared. Embeds set it from <c>?correlation=</c>.
+    /// </summary>
+    [Parameter]
+    public string? Correlation { get; set; }
+
     /// <summary>Optional note for a row, resolved once when the row is appended.</summary>
     [Parameter]
     public Func<LogEntry, string?>? NoteFor { get; set; }
@@ -185,6 +206,8 @@
     private Task? _flushLoop;
     private long _sequence;
     private string? _trace;
+    private string? _theme;
+    private string? _correlation;
 
     private IEnumerable<LogRow> VisibleRows =>
         _trace is null ? _entries : _entries.Where(row => row.Trace == _trace);
@@ -217,6 +240,14 @@
         _ => _connectionError is null ? "connecting" : "disconnected"
     };
 
+
+    protected override void OnParametersSet()
+    {
+        _theme = Theme?.Trim().ToLowerInvariant() is ("light" or "dark") and var theme ? theme : null;
+        _correlation = CorrelationId.Normalize(Correlation);
+        if (_correlation is not null)
+            _trace = _correlation;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -291,8 +322,9 @@
             var appended = 0;
             while (_incoming.TryDequeue(out var entry))
             {
-                _entries.Add(new LogRow(++_sequence, entry, NoteFor?.Invoke(entry)));
-                if (NotifyEmbed)
+                var row = new LogRow(++_sequence, entry, NoteFor?.Invoke(entry));
+                _entries.Add(row);
+                if (NotifyEmbed && (_correlation is null || row.Trace == _correlation))
                     _notifyQueue.Add(entry.Message);
                 appended++;
             }
@@ -426,7 +458,7 @@
         }
 
         _entries.Clear();
-        _trace = null;
+        _trace = _correlation;
         _historyLoaded = 0;
         StateHasChanged();
     }

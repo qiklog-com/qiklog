@@ -188,3 +188,49 @@
   border-color: var(--ql-accent-rust);
 }
 
+/* Embed color modes (?theme=light|dark), so the iframe matches the host page.
+   No theme keeps the default above: light frame, dark log card. */
+.ql-embed-root:has([data-ql-theme="dark"]) {
+  background: var(--ql-surface-ink);
+}
+
+[data-ql-theme="dark"] {
+  color: var(--ql-text-fg);
+  --ql-tail-bg: var(--ql-surface-ink);
+  --ql-tail-fg: var(--ql-text-fg);
+  --ql-tail-border: var(--ql-surface-border);
+}
+
+[data-ql-theme="dark"] .ql-live-source {
+  color: var(--ql-text-fg-muted);
+}
+
+[data-ql-theme="dark"] .ql-live-status {
+  color: var(--ql-text-fg-muted);
+  border-color: var(--ql-surface-border);
+}
+
+/* Rust is too dark to read on ink; the orange from the code colors is 7:1. */
+[data-ql-theme="dark"] .ql-live-status[data-state="connected"] {
+  color: var(--ql-code-cmd);
+  border-color: var(--ql-code-cmd);
+}
+
+.ql-embed-root:has([data-ql-theme="light"]) {
+  background: var(--ql-paper);
+}
+
+/* Level colors on paper. Each is at least 4.5:1 against #FCFAF5. */
+[data-ql-theme="light"] {
+  color: var(--ql-text-ink);
+  --ql-tail-bg: var(--ql-paper);
+  --ql-tail-fg: var(--ql-text-ink);
+  --ql-tail-border: var(--ql-paper-border);
+  --ql-level-trace:    #5C554D;
+  --ql-level-debug:    #0b5cad;
+  --ql-level-info:     #1a7f37;
+  --ql-level-warning:  #8a5a00;
+  --ql-level-error:    #c4211b;
+  --ql-level-critical: #a0111f;
+}
+
