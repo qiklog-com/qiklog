@@ -2,7 +2,7 @@ using Serilog.Events;
 
 namespace QikLog.Serilog;
 
-/// <summary>Maps a Serilog event onto the POST /v1/logs JSON body used by <c>qiklog send</c>.</summary>
+/// <summary>Maps a Serilog event onto the POST /v1/logs JSON body used by <c>qlog send</c>.</summary>
 internal static class QikLogLogEventMapper
 {
     /// <summary>Serilog Verbose..Fatal → QikLog Trace..Critical integers (0–5).</summary>

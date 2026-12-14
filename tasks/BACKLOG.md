@@ -232,10 +232,10 @@ What limits it today, checked in the code:
 
 ### In a real terminal
 
-- [x] P1 Follow a link with no key: shipped as `qiklog tail <link>` (Dec 14)
-- [x] P2 The same folding, colors and keys in the terminal: `qiklog tail` has request cards, a detail window, mouse, filter, plain text when piped and NO_COLOR. Plain ANSI, no new package
-- [ ] P2 `qiklog watch --errors` and `--request <id>`
-- [ ] P2 `qiklog run -- dotnet run` sends an app's output to a new link, with no code change
+- [x] P1 Follow a link with no key: shipped as `qlog tail <link>` (Dec 14)
+- [x] P2 The same folding, colors and keys in the terminal: `qlog tail` has request cards, a detail window, mouse, filter, plain text when piped and NO_COLOR. Plain ANSI, no new package
+- [ ] P2 `qlog watch --errors` and `--request <id>`
+- [ ] P2 `qlog run -- dotnet run` sends an app's output to a new link, with no code change
 
 ### With an AI agent
 

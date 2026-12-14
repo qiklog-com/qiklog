@@ -33,7 +33,7 @@ public sealed class QikLogSinkTests
     [Fact]
     public async Task Given_information_event_When_flushed_Then_payload_matches_ingest_contract()
     {
-        // Given: a sink posting the same JSON qiklog send uses
+        // Given: a sink posting the same JSON qlog send uses
         var handler = new RecordingHandler();
         using var log = CreateLogger(handler, batchSize: 1);
 

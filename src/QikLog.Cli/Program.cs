@@ -8,7 +8,7 @@ using QikLog.Core;
 var apiOption = new Option<string>("--api") { Description = "API base URL", DefaultValueFactory = _ => "http://localhost:5080" };
 var keyOption = new Option<string?>("--key", "-k") { Description = "API key (ql_...) or set QIKLOG_API_KEY" };
 
-// `qiklog send --source api --message "hello" --level info`
+// `qlog send --source api --message "hello" --level info`
 var sourceOption = new Option<string>("--source", "-s") { Description = "Source name", Required = true };
 var messageOption = new Option<string>("--message", "-m") { Description = "Log message", Required = true };
 var levelOption = new Option<LogLevel>("--level", "-l") { Description = "Log level", DefaultValueFactory = _ => LogLevel.Info };
@@ -37,7 +37,7 @@ sendCommand.SetAction(async (parseResult, ct) =>
     return 1;
 });
 
-// `qiklog watch --source demo --api <url> --key <key>`
+// `qlog watch --source demo --api <url> --key <key>`
 var watchSourceOption = new Option<string>("--source", "-s") { Description = "Source name to subscribe to", Required = true };
 var watchCommand = new Command("watch", "Live-tail a source over SignalR (same hub as the browser)");
 watchCommand.Options.Add(watchSourceOption);
@@ -56,7 +56,7 @@ watchCommand.SetAction(async (parseResult, ct) =>
         ct);
 });
 
-// `qiklog tail-file ./app.log --source mybox`
+// `qlog tail-file ./app.log --source mybox`
 var fileArgument = new Argument<FileInfo>("file") { Description = "Path to log file to tail" };
 var tailCommand = new Command("tail-file", "Tail a local file and ship lines to QikLog");
 tailCommand.Arguments.Add(fileArgument);
@@ -113,7 +113,7 @@ tailCommand.SetAction(async (parseResult, ct) =>
     return 0;
 });
 
-// `qiklog tail https://qiklog.com/l/abc...` follows a log link. No key: the link is the secret.
+// `qlog tail https://qiklog.com/l/abc...` follows a log link. No key: the link is the secret.
 var linkArgument = new Argument<string>("link") { Description = "The log link, or just its id" };
 var linkApiOption = new Option<string?>("--api") { Description = "API base URL (default: from the link)" };
 var linesOption = new Option<int>("--lines", "-n") { Description = "How many stored lines to start with (at most 500)", DefaultValueFactory = _ => 500 };
@@ -153,7 +153,7 @@ linkTailCommand.SetAction(async (parseResult, ct) =>
     return await QikLog.Cli.Tail.TailApp.RunAsync(target, options, ct);
 });
 
-// `qiklog key create --name "local dev"`
+// `qlog key create --name "local dev"`
 var keyNameOption = new Option<string>("--name", "-n") { Description = "Key label", Required = true };
 var keyCreateCommand = new Command("create", "Create an API key via the dev endpoint (Development API only)");
 keyCreateCommand.Options.Add(keyNameOption);

@@ -22,4 +22,4 @@ Reqnroll features in `features/`. Keep the existing test style. Domain language 
 1. Structured properties on ingest + Serilog sink
 2. TraceId / SpanId capture
 3. x402 middleware (free tier then 402)
-4. `qiklog serve` local mode (SQLite)
+4. `qlog serve` local mode (SQLite)

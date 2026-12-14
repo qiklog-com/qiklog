@@ -8,7 +8,7 @@ using Serilog.Sinks.PeriodicBatching;
 namespace QikLog.Serilog;
 
 /// <summary>
-/// Batched sink: one POST /v1/logs per event, same contract as <c>qiklog send</c>.
+/// Batched sink: one POST /v1/logs per event, same contract as <c>qlog send</c>.
 /// Failures are written to <see cref="SelfLog"/> and dropped (no retry). Never thrown to the host.
 /// </summary>
 internal sealed class QikLogBatchedSink : IBatchedLogEventSink, IDisposable

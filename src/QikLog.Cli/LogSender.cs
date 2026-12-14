@@ -4,7 +4,7 @@ using QikLog.Core;
 
 namespace QikLog.Cli;
 
-/// <summary>HTTP ingest used by <c>qiklog send</c> (and timing smoke).</summary>
+/// <summary>HTTP ingest used by <c>qlog send</c> (and timing smoke).</summary>
 internal static class LogSender
 {
     public static async Task<SendResult> SendAsync(
