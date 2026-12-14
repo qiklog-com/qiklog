@@ -61,6 +61,7 @@ export class QiklogTail {
   private following = true;
   private lastScrollTop = 0;
   private lastShownKey = -1;
+  private resized?: ResizeObserver;
 
   @Element() el!: HTMLElement;
 
@@ -99,15 +100,20 @@ export class QiklogTail {
   // run. Starting once the element has loaded means the first start sees them.
   componentDidLoad() {
     this.loaded = true;
+    this.watchSize();
     this.restart();
   }
 
   /** The element was moved or put back. The first attach is handled by componentDidLoad. */
   connectedCallback() {
-    if (this.loaded) this.restart();
+    if (!this.loaded) return;
+    this.watchSize();
+    this.restart();
   }
 
   disconnectedCallback() {
+    this.resized?.disconnect();
+    this.resized = undefined;
     this.stream?.stop();
     this.stream = undefined;
   }
@@ -150,6 +156,18 @@ export class QiklogTail {
     if (newest === this.lastShownKey) return;
     this.lastShownKey = newest;
     if (this.following && this.viewport) this.viewport.scrollTop = this.viewport.scrollHeight;
+  }
+
+  // Lines that load while the log is hidden, such as in a closed tab, have no height to
+  // scroll. Catch up when it is shown or resized, unless the reader has scrolled up.
+  private watchSize() {
+    if (!this.viewport || typeof ResizeObserver === 'undefined') return;
+    this.resized?.disconnect();
+    this.resized = new ResizeObserver(() => {
+      const view = this.viewport;
+      if (view && view.clientHeight > 0 && this.following) view.scrollTop = view.scrollHeight;
+    });
+    this.resized.observe(this.viewport);
   }
 
   private setStatus(status: StreamStatus) {
