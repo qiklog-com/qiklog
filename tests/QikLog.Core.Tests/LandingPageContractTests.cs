@@ -199,10 +199,12 @@ public sealed class LandingPageContractTests
         // Given / When
         var program = ReadRepoFile("src/QikLog.Web/Program.cs");
 
-        // Then: Blazor render-mode CSP allows marketing origins; XFO suppressed
-        program.ShouldContain("AddInteractiveServerRenderMode");
-        program.ShouldContain("ContentSecurityFrameAncestorsPolicy");
-        program.ShouldContain("https://www.qiklog.com");
+        // Then: frame-ancestors comes from Embed:FrameAncestors, which lists www; XFO suppressed
+        var settings = ReadRepoFile("src/QikLog.Web/appsettings.json");
+        program.ShouldContain("UseEmbedFrameAncestors");
+        program.ShouldContain("EmbedOptions.SectionName");
+        settings.ShouldContain("\"FrameAncestors\"");
+        settings.ShouldContain("https://www.qiklog.com");
         program.ShouldContain("SuppressXFrameOptionsHeader");
         program.ShouldContain("SameSiteMode.None");
         program.ShouldNotContain("—");
@@ -250,7 +252,8 @@ public sealed class LandingPageContractTests
 
         // Then: the viewport is sized from the frame height, not a fixed rem value,
         // and the root is clipped to the frame so the iframe document never scrolls
-        embedPage.ShouldContain("ViewportHeight=\"calc(100vh - 4rem)\"");
+        // (taller header row when ?correlation= adds the one-request bar)
+        embedPage.ShouldContain("\"calc(100vh - 4rem)\"");
         embedPage.ShouldNotContain("ViewportHeight=\"22rem\"");
         rootRule.ShouldContain("height: 100vh;");
         rootRule.ShouldContain("overflow: hidden;");

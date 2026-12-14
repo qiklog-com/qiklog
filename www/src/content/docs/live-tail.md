@@ -18,6 +18,13 @@ URL pattern:
 
 Marketing landing scene 3 embeds the same panel at `/embed/tail/{source}` (minimal chrome, iframe-friendly).
 
+A log link has the same compact view at `/embed/l/{id}`. Both embed pages take two optional query parameters:
+
+- `?theme=light` or `?theme=dark` matches the page around the iframe. Leave it off for the default look.
+- `?correlation=<id>` shows only the lines of one request (its `x-correlation-id`).
+
+Only approved sites can put these pages in an iframe.
+
 Replace `demo` with whatever `source` name you use when ingesting.
 
 ## What you see

@@ -6,7 +6,8 @@
 
 @* Compact tail of a log link for the marketing page iframe. The log area fills the
    iframe under the LIVE header (4.5rem = embed padding + header + gap + border, with a little slack), so the panel itself
-   never scrolls; only the lines do. *@
+   never scrolls; only the lines do.
+   ?theme=light|dark matches the host page's color mode. ?correlation=<id> shows one request. *@
 
 <PageTitle>log link &middot; QikLog</PageTitle>
 
@@ -17,7 +18,9 @@
                    Compact="true"
                    UseDemoCredential="true"
                    NotifyEmbed="true"
-                   ViewportHeight="calc(100vh - 4.5rem)" />
+                   Theme="@Theme"
+                   Correlation="@Correlation"
+                   ViewportHeight="@(Correlation is null ? "calc(100vh - 4.5rem)" : "calc(100vh - 6.5rem)")" />
 }
 else
 {
@@ -26,4 +29,8 @@ else
 
 @code {
     [Parameter] public string Id { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "theme")] public string? Theme { get; set; }
+
+    [SupplyParameterFromQuery(Name = "correlation")] public string? Correlation { get; set; }
 }
