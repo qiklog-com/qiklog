@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using QikLog.Core;
 
-namespace QikLog.Web.Tail;
+namespace QikLog.Core.Tail;
 
 /// <summary>Where a tail line most likely came from. Lines carry no origin, so it is read from the text.</summary>
 public enum LineLane
