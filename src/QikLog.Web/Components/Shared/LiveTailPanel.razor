@@ -43,7 +43,7 @@
             {
                 <FluentSwitch @bind-Value="@AutoScroll">Auto-scroll</FluentSwitch>
                 <FluentSwitch @bind-Value="@ShowHistory">History</FluentSwitch>
-                <FluentSwitch @bind-Value="@GroupRequests">Group requests</FluentSwitch>
+                <FluentSwitch @bind-Value="@GroupSwitch">Group requests</FluentSwitch>
                 <FluentButton OnClick="ClearBuffer">Clear</FluentButton>
             }
         </FluentStack>
@@ -224,10 +224,18 @@
     /// <summary>Cards the viewer opened or closed by hand. Others follow <see cref="IsOpen"/>'s default.</summary>
     private readonly Dictionary<string, bool> _open = new(StringComparer.Ordinal);
 
-    private bool GroupRequests { get; set; } = true;
+    /// <summary>
+    /// Fold lines that share a correlation ID into request cards. On by default on the full
+    /// tail, where a switch turns it off. Compact panels (embeds) stay flat unless the page
+    /// sets this, as the playground does.
+    /// </summary>
+    [Parameter]
+    public bool? GroupRequests { get; set; }
 
-    /// <summary>Request cards are for the full tail. Embeds and the playground keep flat rows.</summary>
-    private bool Grouped => !Compact && GroupRequests;
+    /// <summary>The full tail's Group requests switch.</summary>
+    private bool GroupSwitch { get; set; } = true;
+
+    private bool Grouped => GroupRequests ?? (!Compact && GroupSwitch);
 
     /// <summary>
     /// Open when the viewer opened it, else when it failed, is the newest request,

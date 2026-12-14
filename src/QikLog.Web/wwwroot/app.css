@@ -781,12 +781,13 @@ h1:focus,
     overflow-wrap: anywhere;
 }
 
-@media (max-width: 640px) {
+/* The tail's own width decides, not the window's: the playground's tail is half a page. */
+.ql-tail-viewport {
+    container-type: inline-size;
+}
+
+@container (max-width: 720px) {
     .ql-req-bar {
         display: none;
-    }
-
-    .ql-req-off {
-        min-width: 0;
     }
 }

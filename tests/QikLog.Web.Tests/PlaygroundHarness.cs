@@ -38,9 +38,13 @@ internal sealed class RecordingIngest : IDemoIngest
 
     public bool Ok { get; set; } = true;
 
-    public Task<bool> SendAsync(string source, LogLevel level, string message, CancellationToken cancellationToken)
+    /// <summary>The correlation ID sent with each line, in the same order as <see cref="Sent"/>.</summary>
+    public List<string?> Correlations { get; } = [];
+
+    public Task<bool> SendAsync(string source, LogLevel level, string message, CancellationToken cancellationToken, string? correlationId = null)
     {
         Sent.Add((source, level, message));
+        Correlations.Add(correlationId);
         return Task.FromResult(Ok);
     }
 }

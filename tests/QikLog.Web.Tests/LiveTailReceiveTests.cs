@@ -37,6 +37,65 @@ public sealed class LiveTailReceiveTests : TestContext
         host.WaitForAssertion(() => host.Markup.ShouldContain("hello from curl"), TimeSpan.FromSeconds(5));
     }
 
+    [Fact]
+    public async Task Given_a_compact_tail_that_groups_requests_When_lines_of_one_request_arrive_Then_they_fold_into_one_card()
+    {
+        // Given: the playground's tail: compact, with request cards turned on
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddFluentUIComponents();
+        Services.AddSingleton<Microsoft.Extensions.Options.IOptions<QikLogOptions>>(
+            Microsoft.Extensions.Options.Options.Create(new QikLogOptions { ApiBaseUrl = "" }));
+        Services.AddSingleton(new QikLog.Web.Services.QikLogApiClient(new HttpClient()));
+        Services.AddSingleton<Microsoft.AspNetCore.Http.IHttpContextAccessor>(new Microsoft.AspNetCore.Http.HttpContextAccessor());
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<LiveTailPanel>>(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<LiveTailPanel>.Instance);
+        var cut = RenderComponent<LiveTailPanel>(p => p
+            .Add(x => x.Source, "demo-ab12")
+            .Add(x => x.Compact, true)
+            .Add(x => x.GroupRequests, true));
+        var id = new Dictionary<string, string> { ["CorrelationId"] = "01M9RZ76Y4N1MVQ29AN89X9AE4" };
+
+        // When
+        await cut.InvokeAsync(() =>
+        {
+            cut.Instance.AppendForTests(new LogEntry("demo-ab12", LogLevel.Info, "Loading orders", DateTimeOffset.UtcNow, id));
+            cut.Instance.AppendForTests(new LogEntry("demo-ab12", LogLevel.Info, "GET /api/orders 200 790ms", DateTimeOffset.UtcNow, id));
+            cut.Instance.AppendForTests(new LogEntry("demo-ab12", LogLevel.Critical, "no request", DateTimeOffset.UtcNow));
+        });
+
+        // Then: one card for the request, one flat row for the other line
+        cut.FindAll(".ql-req").Count.ShouldBe(1);
+        cut.Find(".ql-req-title").TextContent.ShouldBe("GET /api/orders");
+        cut.FindAll(".ql-tail-row").Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Given_a_compact_embed_When_lines_of_one_request_arrive_Then_rows_stay_flat()
+    {
+        // Given: an embed's tail (compact, no GroupRequests)
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddFluentUIComponents();
+        Services.AddSingleton<Microsoft.Extensions.Options.IOptions<QikLogOptions>>(
+            Microsoft.Extensions.Options.Options.Create(new QikLogOptions { ApiBaseUrl = "" }));
+        Services.AddSingleton(new QikLog.Web.Services.QikLogApiClient(new HttpClient()));
+        Services.AddSingleton<Microsoft.AspNetCore.Http.IHttpContextAccessor>(new Microsoft.AspNetCore.Http.HttpContextAccessor());
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<LiveTailPanel>>(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<LiveTailPanel>.Instance);
+        var cut = RenderComponent<LiveTailPanel>(p => p.Add(x => x.Source, "s").Add(x => x.Compact, true));
+        var id = new Dictionary<string, string> { ["CorrelationId"] = "01M9RZ76Y4N1MVQ29AN89X9AE4" };
+
+        // When
+        await cut.InvokeAsync(() =>
+        {
+            cut.Instance.AppendForTests(new LogEntry("s", LogLevel.Info, "a", DateTimeOffset.UtcNow, id));
+            cut.Instance.AppendForTests(new LogEntry("s", LogLevel.Info, "b", DateTimeOffset.UtcNow, id));
+        });
+
+        // Then
+        cut.FindAll(".ql-req").ShouldBeEmpty();
+        cut.FindAll(".ql-tail-row").Count.ShouldBe(2);
+    }
+
     /// <summary>Hosts a compact tail and records each line, the way Home does.</summary>
     private sealed class ListeningHost : ComponentBase
     {

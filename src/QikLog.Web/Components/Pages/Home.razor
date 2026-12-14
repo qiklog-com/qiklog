@@ -78,8 +78,9 @@
             <h2 class="ql-section-title">Live tail</h2>
             <LiveTailPanel Source="@Session.Source"
                            Compact="true"
+                           GroupRequests="true"
                            UseDemoCredential="true"
-                           ViewportHeight="16rem"
+                           ViewportHeight="24rem"
                            LineArrived="OnLine"
                            NoteFor="NoteFor" />
             @if (Session.Latency.BestMs is int best)
@@ -212,13 +213,15 @@
         _status = null;
         try
         {
+            var requestIds = DemoScript.NewRequestIds();
             for (var i = 0; i < DemoScript.Lines.Count; i++)
             {
                 if (i > 0)
                     await Pacer.PauseAsync(DemoScript.Gap, _cts.Token);
 
                 var line = DemoScript.Lines[i];
-                if (!await PostAsync(line.Level, line.Message))
+                var correlationId = line.Request is int request ? requestIds[request] : null;
+                if (!await PostAsync(line.Level, line.Message, correlationId))
                     _status = "Couldn't send that line. Try again.";
             }
         }
@@ -227,10 +230,10 @@
         }
     }
 
-    private async Task<bool> PostAsync(LogLevel level, string message)
+    private async Task<bool> PostAsync(LogLevel level, string message, string? correlationId = null)
     {
         Session.Latency.MarkSent(level, message, Time.GetTimestamp());
-        var ok = await Ingest.SendAsync(Session.Source, level, message, _cts.Token);
+        var ok = await Ingest.SendAsync(Session.Source, level, message, _cts.Token, correlationId);
         if (ok)
             Session.Accepted++;
         else if (_status is null)
