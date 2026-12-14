@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "github": {
+      "version": "1.0.8",
+      "source": "local",
+      "manifest_hash": "sha256:c567174342e3531de40673e459432d5f8649a1d3aea5a915c60c6e4dfe37e0dc",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.github.taskstoissues"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-14T22:58:39.061046+00:00"
+    }
+  }
+}
