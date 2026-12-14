@@ -41,7 +41,7 @@
             <span class="ql-live-status" data-state="@StatusText">@StatusText</span>
             @if (!Compact)
             {
-                <FluentSwitch @bind-Value="@AutoScroll">Auto-scroll</FluentSwitch>
+                <FluentSwitch @bind-Value="@AutoScroll" @bind-Value:after="OnAutoScrollChanged">Auto-scroll</FluentSwitch>
                 <FluentSwitch @bind-Value="@ShowHistory">History</FluentSwitch>
                 <FluentSwitch @bind-Value="@GroupSwitch">Group requests</FluentSwitch>
                 <FluentButton OnClick="ClearBuffer">Clear</FluentButton>
@@ -74,7 +74,7 @@
         }
 
         <FluentCard Class="ql-tail-card" Style="padding: 0; background: var(--ql-tail-bg, var(--ql-surface-ink)); color: var(--ql-tail-fg, var(--ql-text-fg)); border: 1px solid var(--ql-tail-border, var(--ql-surface-border));">
-            <div id="tail-viewport" class="ql-tail-viewport" style="@ViewportStyle">
+            <div id="tail-viewport" class="ql-tail-viewport" style="@ViewportStyle" @ref="_viewport">
                 @if (!VisibleRows.Any())
                 {
                     <div style="opacity: 0.6; padding: 1rem;">
@@ -286,6 +286,14 @@
 
     private HubConnection? _hub;
     private bool AutoScroll { get; set; } = true;
+
+    private ElementReference _viewport;
+
+    /// <summary>New lines were painted: follow them after this render, if the viewer is following.</summary>
+    private bool _scrollPending;
+
+    /// <summary>The viewer just turned Auto-scroll on: jump to the newest line even if they had scrolled up.</summary>
+    private bool _scrollForce;
     private bool ShowHistory { get; set; } = true;
     private int _historyLoaded;
     private string? _connectionError;
@@ -328,12 +336,51 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await FollowNewLinesAsync();
         if (!firstRender)
             return;
 
         _flushLoop = RunFlushLoopAsync();
         await LoadViewerOffsetAsync();
         await ConnectAsync();
+    }
+
+    /// <summary>
+    /// Keeps the newest line in view. The browser stops following while the viewer has
+    /// scrolled up to read, and starts again when they scroll back to the bottom.
+    /// </summary>
+    private async Task FollowNewLinesAsync()
+    {
+        if (!_scrollPending || !AutoScroll)
+            return;
+
+        var force = _scrollForce;
+        _scrollPending = false;
+        _scrollForce = false;
+        try
+        {
+            await JS.InvokeVoidAsync("qiklogTailFollow", _viewport, force);
+        }
+        catch (JSException)
+        {
+            // No script on the page: the tail still works, it just doesn't scroll.
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerender / circuit not ready.
+        }
+    }
+
+    private void OnAutoScrollChanged()
+    {
+        if (!AutoScroll)
+            return;
+
+        _scrollPending = true;
+        _scrollForce = true;
     }
 
     private async Task LoadViewerOffsetAsync()
@@ -402,6 +449,7 @@
                 return;
 
             TrimToCap();
+            _scrollPending = true;
             StateHasChanged();
             _ = NotifyParentAsync();
         });
@@ -541,6 +589,7 @@
 
             TrimToCap();
             _historyLoaded = history.Count;
+            _scrollPending = true;
         }
         catch (Exception ex)
         {

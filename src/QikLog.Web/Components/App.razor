@@ -37,6 +37,24 @@
             });
         };
     </script>
+    <script>
+        // The live tail follows new lines while the viewer is at the bottom. Scrolling up to
+        // read pauses it; scrolling back to the bottom resumes it. force jumps down regardless.
+        window.qiklogTailFollow = function (viewport, force) {
+            if (!viewport) return;
+            if (!viewport.dataset.qlFollow) {
+                viewport.dataset.qlFollow = "1";
+                viewport.addEventListener("scroll", function () {
+                    var gap = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
+                    viewport.dataset.qlFollow = gap < 32 ? "1" : "0";
+                }, { passive: true });
+            }
+            if (force || viewport.dataset.qlFollow === "1") {
+                viewport.scrollTop = viewport.scrollHeight;
+                viewport.dataset.qlFollow = "1";
+            }
+        };
+    </script>
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>
