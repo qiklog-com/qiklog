@@ -101,6 +101,16 @@
   }
 }
 
+/* The layout lives here and not only on :host, because a page that sets display: block on
+   qiklog-tail overrides :host. Without it the lines grow past the box and cannot scroll. */
+.frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
 .header {
   display: flex;
   justify-content: space-between;

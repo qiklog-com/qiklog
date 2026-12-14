@@ -301,23 +301,25 @@ export class QiklogTail {
   render() {
     return (
       <Host>
-        <div class="header" part="header">
-          <span class="label">{this.label}</span>
-          <span class="status" data-status={this.status} role="status">
-            {STATUS_LABELS[this.status]}
-          </span>
-        </div>
-        <div
-          class="lines"
-          part="lines"
-          role="log"
-          aria-label={this.label}
-          tabindex="0"
-          ref={(el) => (this.viewport = el)}
-          onScroll={this.onScroll}
-        >
-          {this.rows.length === 0 && <p class="empty">{EMPTY_TEXT[this.status] ?? 'Waiting for the first line...'}</p>}
-          {this.renderRows()}
+        <div class="frame">
+          <div class="header" part="header">
+            <span class="label">{this.label}</span>
+            <span class="status" data-status={this.status} role="status">
+              {STATUS_LABELS[this.status]}
+            </span>
+          </div>
+          <div
+            class="lines"
+            part="lines"
+            role="log"
+            aria-label={this.label}
+            tabindex="0"
+            ref={(el) => (this.viewport = el)}
+            onScroll={this.onScroll}
+          >
+            {this.rows.length === 0 && <p class="empty">{EMPTY_TEXT[this.status] ?? 'Waiting for the first line...'}</p>}
+            {this.renderRows()}
+          </div>
         </div>
       </Host>
     );
