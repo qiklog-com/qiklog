@@ -53,7 +53,7 @@ Not verified from here:
 
 ## Process
 - One slice at a time, in backlog order.
-- When a slice starts, write its short spec in docs/specs/ (problem, scope, rules, conditions of satisfaction), then failing tests, then code. docs/TESTING.md is the rule book.
+- When a slice starts, write its spec with Spec Kit (`/speckit-specify`, which writes specs/NNN-name/spec.md), then failing tests, then code. Specs written before 2026-12-14 stay in docs/specs/. .specify/memory/constitution.md gathers the project rules, and docs/TESTING.md is the rule book.
 - Behavior is described in features/ first. QikLog has no Gherkin runner on purpose, so each scenario becomes an xUnit test named Given_X_When_Y_Then_Z. Do not write scenarios for everything.
 - Human gates are listed in docs/process/HUMAN-GATES.md. Decisions worth remembering get a short note in docs/adr.
 - garfield builds app code, bill builds infrastructure, reviewer reads every PR.
