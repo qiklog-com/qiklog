@@ -51,6 +51,19 @@
   --ql-notice-mark:        #c8920a;
   --ql-notice-shadow:      rgba(74, 58, 6, 0.18);
 
+  /* Syntax colors for code samples on --ql-surface-ink (same as the www landing page).
+     Each is at least 4.5:1 against #2E2A26. */
+  --ql-code-cmd:           #f2a65a;
+  --ql-code-flag:          #e8875a;
+  --ql-code-url:           #8fd1a6;
+  --ql-code-str:           #e6c07b;
+  --ql-code-key:           #7eb8e8;
+  --ql-code-kw:            #d6a1e0;
+  --ql-code-type:          #8fd1c9;
+  --ql-code-num:           #f0a0a0;
+  --ql-code-var:           #e8a0c8;
+  --ql-code-punct:         #a99f94;
+
   /* Log level colors (used by Tail.razor) */
   --ql-level-trace:        #6e7681;
   --ql-level-debug:        #79c0ff;

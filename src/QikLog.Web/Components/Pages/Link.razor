@@ -4,6 +4,7 @@
 @using QikLog.Core.Links
 @using QikLog.Web.Components.Shared
 @using QikLog.Web.Services
+@using QikLog.Web.Demo
 @inject IOptions<QikLogOptions> Options
 @inject QikLogApiClient Api
 
@@ -36,7 +37,7 @@
             </button>
         </div>
 
-        <pre class="ql-terminal ql-link-sample" data-link-sample><span class="ql-terminal-prompt">$ </span>curl @LinkUrl -d "it broke"</pre>
+        <pre class="ql-terminal ql-link-sample" data-link-sample><span class="ql-terminal-prompt">$ </span>@((MarkupString)CodeHighlighter.Highlight($"curl {LinkUrl} -d \"it broke\"", CodeLanguage.Curl))</pre>
 
         <p class="ql-muted ql-link-note">
             Anyone with this link can read it, so do not log secrets.
