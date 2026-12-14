@@ -28,6 +28,10 @@ Out of scope until asked: mobile/desktop clients in `clients/`, new brand work, 
 - `packages/embed/` the `<qiklog-tail>` web component (Stencil) and its React, Vue and Angular wrappers. `make embed` rebuilds the copy served from `www/public/embed/`.
 - `scripts/` + `Makefile` deploy and dev tooling. `docs/` internal docs.
 
+## Specs
+
+New feature specs use GitHub Spec Kit: `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks` (skills in `.claude/skills/speckit-*`). Specs go in `specs/NNN-name/`, project rules in `.specify/memory/constitution.md`. Older specs stay in `docs/specs/`. Scenarios still go in `features/*.feature` and become `Given_X_When_Y_Then_Z` xUnit tests. Do not run `/speckit-implement` without Jamey's yes on the spec.
+
 ## Commands
 
 - `make test` before every commit. CI runs the same filter (`Category!=E2E&Category!=Smoke`).

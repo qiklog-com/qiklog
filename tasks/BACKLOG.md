@@ -250,7 +250,7 @@ Order: first the spec, one-line rows, grouping by request and the SQL view. They
 Not planned. Moving one into a slice is a scope change and needs Jamey's yes.
 
 - OpenTelemetry, both directions (docs/specs/otel)
-- Agent family packs (PR 32). x402 payments live in their own repo and never depend on QikLog
+- Agent family packs (PR 32). x402 payments live in their own repo and never depend on QikLog. Paid watch passes are specced in specs/001-x402-paid-watch (draft, still parked)
 - Log volume controls: all, critical only, paused
 - Trace id and source language on a log line. Keep the data model open to them
 - Redis and a SignalR backplane, until there is a second replica
