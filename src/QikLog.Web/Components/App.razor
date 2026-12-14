@@ -1,4 +1,6 @@
 @using Microsoft.FluentUI.AspNetCore.Components
+@using QikLog.Web.Services
+@inject IWebHostEnvironment Env
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,8 +15,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Public+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="brand/brand.css?v=20261214" />
-    <link rel="stylesheet" href="app.css?v=20261213" />
+    <link rel="stylesheet" href="@AssetVersion.Url(Env.WebRootFileProvider, "brand/brand.css")" />
+    <link rel="stylesheet" href="@AssetVersion.Url(Env.WebRootFileProvider, "app.css")" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
