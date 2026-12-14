@@ -70,6 +70,74 @@ public sealed class LiveTailReceiveTests : TestContext
     }
 
     [Fact]
+    public async Task Given_a_tail_When_lines_arrive_Then_it_scrolls_to_follow_them()
+    {
+        // Given: the playground's tail
+        var cut = RenderTail(p => p.Add(x => x.Source, "demo-ab12").Add(x => x.Compact, true));
+
+        // When: SignalR delivers a line
+        await Task.Run(() => cut.Instance.Receive(new LogEntry("demo-ab12", LogLevel.Info, "new line", DateTimeOffset.UtcNow)));
+
+        // Then: after the line is painted the browser is asked to follow it (without forcing)
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("new line"), TimeSpan.FromSeconds(5));
+        cut.WaitForAssertion(() =>
+        {
+            var follow = JSInterop.Invocations["qiklogTailFollow"];
+            follow.ShouldNotBeEmpty();
+            follow[^1].Arguments[1].ShouldBe(false);
+        }, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public async Task Given_auto_scroll_is_switched_off_When_lines_arrive_Then_the_tail_does_not_scroll()
+    {
+        // Given: the full tail with its Auto-scroll switch turned off
+        var cut = RenderTail(p => p.Add(x => x.Source, "api"));
+        var autoScroll = cut.FindComponents<FluentSwitch>()[0];
+        autoScroll.Markup.ShouldContain("Auto-scroll");
+        await cut.InvokeAsync(() => autoScroll.Instance.ValueChanged.InvokeAsync(false));
+        var before = JSInterop.Invocations["qiklogTailFollow"].Count;
+
+        // When: a line arrives and is painted
+        await Task.Run(() => cut.Instance.Receive(new LogEntry("api", LogLevel.Info, "quiet line", DateTimeOffset.UtcNow)));
+        cut.WaitForAssertion(() => cut.Markup.ShouldContain("quiet line"), TimeSpan.FromSeconds(5));
+
+        // Then: nothing scrolls
+        JSInterop.Invocations["qiklogTailFollow"].Count.ShouldBe(before);
+    }
+
+    [Fact]
+    public async Task Given_auto_scroll_was_off_When_the_viewer_turns_it_on_Then_the_tail_jumps_to_the_newest_line()
+    {
+        // Given: the full tail, Auto-scroll off, with a line on screen
+        var cut = RenderTail(p => p.Add(x => x.Source, "api"));
+        var autoScroll = cut.FindComponents<FluentSwitch>()[0];
+        await cut.InvokeAsync(() => autoScroll.Instance.ValueChanged.InvokeAsync(false));
+        await cut.InvokeAsync(() => cut.Instance.AppendForTests(new LogEntry("api", LogLevel.Info, "older", DateTimeOffset.UtcNow)));
+
+        // When: the viewer turns it back on
+        await cut.InvokeAsync(() => autoScroll.Instance.ValueChanged.InvokeAsync(true));
+
+        // Then: the browser is told to jump down even if the viewer had scrolled up
+        cut.WaitForAssertion(() =>
+            JSInterop.Invocations["qiklogTailFollow"].ShouldContain(call => (bool)call.Arguments[1]! == true),
+            TimeSpan.FromSeconds(5));
+    }
+
+    private IRenderedComponent<LiveTailPanel> RenderTail(Action<ComponentParameterCollectionBuilder<LiveTailPanel>> parameters)
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddFluentUIComponents();
+        Services.AddSingleton<Microsoft.Extensions.Options.IOptions<QikLogOptions>>(
+            Microsoft.Extensions.Options.Options.Create(new QikLogOptions { ApiBaseUrl = "" }));
+        Services.AddSingleton(new QikLog.Web.Services.QikLogApiClient(new HttpClient()));
+        Services.AddSingleton<Microsoft.AspNetCore.Http.IHttpContextAccessor>(new Microsoft.AspNetCore.Http.HttpContextAccessor());
+        Services.AddSingleton<Microsoft.Extensions.Logging.ILogger<LiveTailPanel>>(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<LiveTailPanel>.Instance);
+        return RenderComponent(parameters);
+    }
+
+    [Fact]
     public async Task Given_a_compact_embed_When_lines_of_one_request_arrive_Then_rows_stay_flat()
     {
         // Given: an embed's tail (compact, no GroupRequests)

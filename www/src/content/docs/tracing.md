@@ -190,7 +190,7 @@ Send the header, or the `correlation` query value, with the line:
 curl https://qiklog.com/l/k7mq2x9d4fab -H "x-correlation-id: $ID" -d "charging card"
 ```
 
-An ID is 1 to 64 letters, digits, dots, dashes or underscores. The line is still stored if the ID is not valid, just without it.
+An ID is 1 to 64 letters, digits, dots, dashes, underscores or colons, so ASP.NET request IDs work as they are. The line is still stored if the ID is not valid, just without it.
 
 ## Before you use it
 

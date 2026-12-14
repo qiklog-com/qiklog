@@ -50,6 +50,23 @@ public sealed class RequestCardTests : TestContext
     }
 
     [Fact]
+    public void Given_an_open_card_When_it_renders_Then_lanes_and_levels_are_icons_named_in_a_tooltip()
+    {
+        // Given / When
+        var cut = Render(open: true);
+
+        // Then: each lane and level is an icon, with its name on hover and for screen readers
+        var sql = cut.FindAll(".ql-lane")[1];
+        sql.QuerySelector("svg.ql-ti").ShouldNotBeNull();
+        sql.GetAttribute("title").ShouldBe("sql");
+        var error = cut.FindAll(".ql-tail-level")[1];
+        error.QuerySelector("svg.ql-ti").ShouldNotBeNull();
+        error.GetAttribute("data-level").ShouldBe("error");
+        error.GetAttribute("title").ShouldBe("ERROR");
+        error.QuerySelector(".ql-sr")!.TextContent.ShouldBe("ERROR");
+    }
+
+    [Fact]
     public void Given_an_open_card_When_it_renders_Then_lines_have_lanes_offsets_bars_and_folded_details()
     {
         // Given / When

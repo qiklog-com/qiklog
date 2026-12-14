@@ -526,9 +526,38 @@ h1:focus,
     white-space: nowrap;
 }
 
-.ql-tail-level {
-    min-width: 3.25rem;
-    font-weight: 600;
+/* Level and lane are small Tabler icons; the word is in the tooltip and for screen readers. */
+.ql-tail-level,
+.ql-lane {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1rem;
+    /* Sit on the first line of text, not the middle of an open stack trace. */
+    align-self: flex-start;
+    margin-top: 0.16rem;
+}
+
+/* Info and below stay quiet, so warnings and errors stand out. */
+.ql-tail-level[data-level="trace"],
+.ql-tail-level[data-level="debug"],
+.ql-tail-level[data-level="info"] {
+    opacity: 0.55;
+}
+
+.ql-ti {
+    display: block;
+    width: 0.95rem;
+    height: 0.95rem;
+}
+
+.ql-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .ql-tail-msg {
@@ -723,17 +752,6 @@ h1:focus,
     min-width: 4rem;
     text-align: right;
     white-space: nowrap;
-}
-
-.ql-lane {
-    min-width: 4.5rem;
-    padding: 0 0.3rem;
-    border: 1px solid currentColor;
-    border-radius: 3px;
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
-    text-align: center;
-    text-transform: uppercase;
 }
 
 .ql-lane[data-lane="browser"] { color: var(--ql-lane-browser); }

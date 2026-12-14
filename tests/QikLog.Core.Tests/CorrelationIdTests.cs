@@ -10,6 +10,7 @@ public sealed class CorrelationIdTests
     [InlineData("01ARYZ6S41TSV4RRFFQ69G5FAV", "01ARYZ6S41TSV4RRFFQ69G5FAV")]
     [InlineData(" 4bf92f3577b34da6a3ce929d0e0e4736 ", "4bf92f3577b34da6a3ce929d0e0e4736")]
     [InlineData("order-42_a.b", "order-42_a.b")]
+    [InlineData("0HN8F4T2R5G1K:00000001", "0HN8F4T2R5G1K:00000001")]
     [InlineData("", null)]
     [InlineData(null, null)]
     [InlineData("two words", null)]
