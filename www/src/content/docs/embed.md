@@ -29,6 +29,7 @@ The link is in your page's source, so **everyone who can open the page has it**.
 | `label` | The name in the header | `log` |
 | `theme` | `dark`, `light`, or `auto` to follow the visitor's system | `dark` |
 | `max-lines` | Lines to keep on screen, up to 500 | `500` |
+| `group-requests` | Fold lines that share a correlation ID into one card per request, as the [live tail](/docs/tracing/) does. Set to `false` for plain lines | `true` |
 | `api-url` | Where to read from, only needed when the API is not at the link's address | `https://api.qiklog.com` for qiklog.com links, otherwise the link's own address |
 
 ## Styling
@@ -43,7 +44,7 @@ qiklog-tail {
 }
 ```
 
-Properties: `--qiklog-background`, `--qiklog-color`, `--qiklog-muted`, `--qiklog-border`, `--qiklog-radius`, `--qiklog-font`, `--qiklog-font-size`, and one color per level: `--qiklog-debug`, `--qiklog-info`, `--qiklog-warning`, `--qiklog-error`.
+Properties: `--qiklog-background`, `--qiklog-color`, `--qiklog-muted`, `--qiklog-border`, `--qiklog-radius`, `--qiklog-font`, `--qiklog-font-size`, one color per level: `--qiklog-debug`, `--qiklog-info`, `--qiklog-warning`, `--qiklog-error`, and for request cards: `--qiklog-card`, `--qiklog-card-failed`, `--qiklog-card-failed-border`, `--qiklog-detail`, `--qiklog-lane-browser`, `--qiklog-lane-server`, `--qiklog-lane-sql`.
 
 ## Events
 

@@ -50,8 +50,8 @@
             {
                 <div @key="line.Key" class="ql-req-line">
                     <span class="ql-req-off">+@line.OffsetMs.ToString(CultureInfo.InvariantCulture)ms</span>
-                    <span class="ql-lane" data-lane="@line.Lane">@line.Lane</span>
-                    <span class="ql-tail-level" style="@LevelStyle(line.Entry.Level)">@LevelLabel(line.Entry.Level)</span>
+                    <span class="ql-lane" data-lane="@line.Lane" title="@line.Lane">@TailIcons.Lane(line.Lane)<span class="ql-sr">@line.Lane</span></span>
+                    <span class="ql-tail-level" data-level="@TailIcons.LevelKey(line.Entry.Level)" style="@LevelStyle(line.Entry.Level)" title="@LevelLabel(line.Entry.Level)">@TailIcons.Level(line.Entry.Level)<span class="ql-sr">@LevelLabel(line.Entry.Level)</span></span>
                     <TailMessage Message="@line.Entry.Message" StartOpen="@(line.Entry.Level >= QikLog.Core.LogLevel.Error)" />
                     <span class="ql-req-bar" aria-hidden="true">
                         <span class="ql-req-bar-fill" data-lane="@line.Lane" style="@($"left: {Pct(line.Left)}; width: {Pct(line.Width)};")"></span>

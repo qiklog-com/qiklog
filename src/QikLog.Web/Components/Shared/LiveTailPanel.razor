@@ -260,7 +260,7 @@
     {
         <div @key="row.Sequence" class="ql-tail-row">
             <span class="ql-tail-ts">@LocalTime(row.Entry.Timestamp)</span>
-            <span class="ql-tail-level" style="@LevelStyle(row.Entry.Level)">@LevelLabel(row.Entry.Level)</span>
+            <span class="ql-tail-level" data-level="@TailIcons.LevelKey(row.Entry.Level)" style="@LevelStyle(row.Entry.Level)" title="@LevelLabel(row.Entry.Level)">@TailIcons.Level(row.Entry.Level)<span class="ql-sr">@LevelLabel(row.Entry.Level)</span></span>
             <TailMessage Message="@row.Entry.Message" StartOpen="@(row.Entry.Level >= LogLevel.Error)" />
             @if (!Compact && row.Trace is { } trace)
             {

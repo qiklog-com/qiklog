@@ -14,8 +14,8 @@ public static class CorrelationId
     public const int MaxLength = 64;
 
     /// <summary>
-    /// The trimmed ID, or null when it is not 1 to 64 characters from <c>A-Z a-z 0-9 . _ -</c>.
-    /// ULIDs, GUIDs and trace ids all pass.
+    /// The trimmed ID, or null when it is not 1 to 64 characters from <c>A-Z a-z 0-9 . _ - :</c>.
+    /// ULIDs, GUIDs, trace ids and ASP.NET request ids (<c>0HN8F4T2R5G1K:00000001</c>) all pass.
     /// </summary>
     public static string? Normalize(string? value)
     {
@@ -25,7 +25,7 @@ public static class CorrelationId
 
         foreach (var ch in id)
         {
-            if (!char.IsAsciiLetterOrDigit(ch) && ch is not ('.' or '_' or '-'))
+            if (!char.IsAsciiLetterOrDigit(ch) && ch is not ('.' or '_' or '-' or ':'))
                 return null;
         }
 

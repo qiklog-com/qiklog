@@ -35,7 +35,7 @@ One ID per request, carried in the `x-correlation-id` header and shown on every 
 
 1. The ID is a ULID, one per request. It sorts by time, and at 128 bits it can become an
    OpenTelemetry trace ID later. QikLog accepts any ID of 1 to 64 characters from
-   `A-Z a-z 0-9 . _ -`, so apps that already have one can keep it. Anything else is
+   `A-Z a-z 0-9 . _ - :`, so apps that already have one can keep it. Anything else is
    ignored and the line is still stored.
 2. It is stored as the property `CorrelationId`. No database migration.
 3. The header goes to the page's own origin, and to other origins only when listed. A

@@ -5,6 +5,8 @@ export interface LogLine {
   message: string;
   /** ISO 8601, UTC. */
   timestamp: string;
+  /** The request the line belongs to (its CorrelationId property), when it has one. */
+  correlationId?: string;
 }
 
 /**

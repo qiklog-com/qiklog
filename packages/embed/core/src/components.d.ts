@@ -17,6 +17,11 @@ export namespace Components {
          */
         "apiUrl"?: string;
         /**
+          * Fold lines that share a correlation ID into request cards. Set `group-requests="false"` for flat lines.
+          * @default true
+         */
+        "groupRequests": boolean;
+        /**
           * The name shown in the header.
           * @default 'log'
          */
@@ -77,6 +82,11 @@ declare namespace LocalJSX {
          */
         "apiUrl"?: string;
         /**
+          * Fold lines that share a correlation ID into request cards. Set `group-requests="false"` for flat lines.
+          * @default true
+         */
+        "groupRequests"?: boolean;
+        /**
           * The name shown in the header.
           * @default 'log'
          */
@@ -111,6 +121,7 @@ declare namespace LocalJSX {
         "label": string;
         "maxLines": number;
         "theme": 'dark' | 'light' | 'auto';
+        "groupRequests": boolean;
     }
 
     interface IntrinsicElements {
