@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { ShortLink } from '../components/site/short-link';
+---
+<BaseLayout title="Short links + QR (preview) · QikLog" description="A design preview of QikLog short links: one link, a QR code, and every click in a live stream." noindex>
+  <SiteNav />
+  <main id="main" class="mx-auto max-w-[1200px] px-5 pt-14 pb-24 lg:px-8 lg:pt-20">
+    <p class="font-mono text-xs tracking-wide text-muted-foreground">Short links + QR</p>
+    <h1 class="mt-3 text-[2.2rem] leading-tight font-semibold tracking-tight sm:text-[2.8rem]">One link. Every click in view.</h1>
+    <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+      A design for what comes next. Not built yet: no redirect is created, and the clicks are sample data.
+    </p>
+    <div class="mt-10"><ShortLink client:load /></div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,113 +1,187 @@
 ---
-import Lockup from './Lockup.astro';
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
+import { NAV_LINKS, PRODUCT_LINKS, signInUrl } from '../lib/site';
 
 interface Props {
-  appUrl: string;
+  /** Kept for older pages that still pass it; the dashboard URL comes from PUBLIC_APP_URL. */
+  appUrl?: string;
 }
 
-const { appUrl } = Astro.props;
-const origin = appUrl.replace(/\/$/, '');
-const tryUrl = `${origin}/`;
-const signInUrl = `${origin}/login`;
-const signUpUrl = `${origin}/signup`;
 const path = Astro.url.pathname;
-const onDocs = path.startsWith('/docs');
-const onPricing = path.startsWith('/pricing');
+const isActive = (href: string) => href !== '/' && path.startsWith(href.replace(/\/$/, ''));
+const productActive = PRODUCT_LINKS.some((link) => !link.href.startsWith('/#') && isActive(link.href));
+const linkClass = 'rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2';
 ---
-<header class="nav-shell">
-  <div class="nav container">
-    <Lockup size="nav" />
-    <nav class="nav-links" aria-label="Primary">
-      <a href="/pricing/" class:list={[{ active: onPricing }]}>Pricing</a>
-      <a href="/docs/" class:list={[{ active: onDocs }]}>Docs</a>
-      <a href={signInUrl}>Sign in</a>
-      <a href={tryUrl} class="btn btn-outline nav-try">Try it now</a>
-      <a href={signUpUrl} class="btn btn-primary">Sign up</a>
+<header class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md" data-site-nav>
+  <div class="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-5 lg:h-[72px] lg:px-8">
+    <a href="/" class="inline-flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-tight" aria-label="QikLog home">
+      <LogoMark />
+      <span>QikLog</span>
+    </a>
+
+    <nav class="ml-6 hidden items-center gap-1 lg:flex" aria-label="Main">
+      <div class="relative" data-product>
+        <button
+          type="button"
+          class:list={[linkClass, 'inline-flex items-center gap-1', { 'text-foreground': productActive }]}
+          aria-expanded="false"
+          aria-controls="product-menu"
+          data-product-toggle
+        >
+          Product
+          <Icon name="chevron-down" class="size-3.5 transition-transform" />
+        </button>
+        <div
+          id="product-menu"
+          class="absolute top-full left-0 mt-2 hidden w-72 rounded-xl border bg-card p-1.5 shadow-2xl shadow-background/80"
+          data-product-menu
+        >
+          {PRODUCT_LINKS.map((link) => (
+            <a href={link.href} class="block rounded-lg px-3 py-2.5 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none">
+              <span class="flex items-center gap-2 text-sm font-medium text-foreground">
+                {link.label}
+                {link.preview ? (
+                  <span class="rounded border px-1.5 py-px font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+                    Preview
+                  </span>
+                ) : null}
+              </span>
+              <span class="mt-0.5 block text-xs text-muted-foreground">{link.note}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      {NAV_LINKS.map((link) => (
+        <a
+          href={link.href}
+          class:list={[linkClass, { 'text-foreground': isActive(link.href) }]}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1.5">
+      <a href={signInUrl} class:list={[linkClass, 'hidden lg:inline-flex']}>Sign in</a>
+      <button
+        type="button"
+        class="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+        data-theme-toggle
+        aria-label="Switch to light theme"
+        title="Switch to light theme"
+      >
+        <span class="light:hidden"><Icon name="sun" /></span>
+        <span class="hidden light:inline"><Icon name="moon" /></span>
+      </button>
+      <a
+        href="/start/"
+        class="group hidden h-9 items-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
+      >
+        Get a link, free
+        <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" />
+      </a>
+      <button
+        type="button"
+        class="inline-flex size-10 items-center justify-center rounded-md text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+        data-menu-toggle
+      >
+        <span data-menu-open-icon><Icon name="menu" class="size-5" /></span>
+        <span class="hidden" data-menu-close-icon><Icon name="x" class="size-5" /></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t bg-background lg:hidden" data-mobile-menu>
+    <nav class="mx-auto flex max-w-[1200px] flex-col px-5 py-4" aria-label="Mobile">
+      <p class="px-1 pb-1 font-mono text-[11px] tracking-widest text-subtle uppercase">Product</p>
+      {PRODUCT_LINKS.map((link) => (
+        <a href={link.href} class="flex min-h-11 items-center gap-2 rounded-md px-1 text-[15px] text-foreground">
+          {link.label}
+          {link.preview ? (
+            <span class="rounded border px-1.5 py-px font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Preview</span>
+          ) : null}
+        </a>
+      ))}
+      <div class="my-3 border-t"></div>
+      {NAV_LINKS.map((link) => (
+        <a href={link.href} class="flex min-h-11 items-center rounded-md px-1 text-[15px] text-foreground">{link.label}</a>
+      ))}
+      <a href={signInUrl} class="flex min-h-11 items-center rounded-md px-1 text-[15px] text-muted-foreground">Sign in</a>
+      <a
+        href="/start/"
+        class="mt-3 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground"
+      >
+        Get a link, free
+        <Icon name="arrow-right" />
+      </a>
     </nav>
   </div>
 </header>
 
-<style>
-  .nav-shell {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    height: 60px;
-    background: color-mix(in srgb, var(--ql-paper) 78%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--ql-hairline);
-  }
+<script>
+  const root = document.querySelector<HTMLElement>('[data-site-nav]');
+  const html = document.documentElement;
 
-  .nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    height: 60px;
-  }
-
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 1.15rem;
-    font-size: 0.92rem;
-  }
-
-  .nav-links a:not(.btn) {
-    color: var(--ql-ink-muted);
-    text-decoration: none;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .nav-links a:not(.btn):hover,
-  .nav-links a.active:not(.btn) {
-    color: var(--ql-ink);
-  }
-
-  .nav-links .btn {
-    white-space: nowrap;
-  }
-
-  /* Phones: Sign up stays; Try it now is already the hero's main button. */
-  @media (max-width: 600px) {
-    .nav-try {
-      display: none;
+  // Theme: one switch, remembered for this visitor only.
+  const themeButton = root?.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const labelTheme = () => {
+    const light = html.classList.contains('light');
+    const label = light ? 'Switch to dark theme' : 'Switch to light theme';
+    themeButton?.setAttribute('aria-label', label);
+    themeButton?.setAttribute('title', label);
+  };
+  labelTheme();
+  themeButton?.addEventListener('click', () => {
+    const light = !html.classList.contains('light');
+    html.classList.toggle('light', light);
+    html.style.colorScheme = light ? 'light' : 'dark';
+    try {
+      localStorage.setItem('qiklog-theme', light ? 'light' : 'dark');
+    } catch {
+      // Private mode: the switch still works for this page.
     }
-  }
+    labelTheme();
+  });
 
-  @media (max-width: 480px) {
-    .nav-links {
-      gap: 0.8rem;
-      font-size: 0.86rem;
-    }
+  // Product menu: click to open, Escape or a click elsewhere closes it and returns focus.
+  const productToggle = root?.querySelector<HTMLButtonElement>('[data-product-toggle]');
+  const productMenu = root?.querySelector<HTMLElement>('[data-product-menu]');
+  const setProduct = (open: boolean, focusBack = false) => {
+    productMenu?.classList.toggle('hidden', !open);
+    productToggle?.setAttribute('aria-expanded', String(open));
+    productToggle?.querySelector('svg')?.classList.toggle('rotate-180', open);
+    if (!open && focusBack) productToggle?.focus();
+  };
+  productToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setProduct(productToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', (event) => {
+    if (productMenu && !productMenu.contains(event.target as Node)) setProduct(false);
+  });
 
-    .nav-links .btn {
-      padding: 0.45rem 0.8rem;
-      font-size: 0.86rem;
-    }
-  }
+  // Phone menu.
+  const menuToggle = root?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = root?.querySelector<HTMLElement>('[data-mobile-menu]');
+  const setMenu = (open: boolean, focusBack = false) => {
+    menu?.classList.toggle('hidden', !open);
+    menuToggle?.setAttribute('aria-expanded', String(open));
+    menuToggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    root?.querySelector('[data-menu-open-icon]')?.classList.toggle('hidden', open);
+    root?.querySelector('[data-menu-close-icon]')?.classList.toggle('hidden', !open);
+    if (!open && focusBack) menuToggle?.focus();
+  };
+  menuToggle?.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
 
-  @media (max-width: 375px) {
-    .nav-links {
-      gap: 0.55rem;
-      font-size: 0.78rem;
-    }
-
-    .nav-links .btn {
-      padding: 0.32rem 0.7rem;
-      font-size: 0.78rem;
-    }
-  }
-
-  @media (max-width: 340px) {
-    .nav {
-      gap: 0.4rem;
-    }
-
-    .nav-links {
-      gap: 0.4rem;
-    }
-  }
-</style>
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (productToggle?.getAttribute('aria-expanded') === 'true') setProduct(false, true);
+    if (menuToggle?.getAttribute('aria-expanded') === 'true') setMenu(false, true);
+  });
+</script>

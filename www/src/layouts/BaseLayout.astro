@@ -1,15 +1,18 @@
 ---
+import '../styles/site.css';
+import '../styles/global.css';
+
 interface Props {
   title?: string;
   description?: string;
-  snap?: boolean;
+  /** Pages that show someone's own data keep search engines out. */
+  noindex?: boolean;
 }
 
 const {
   title = 'QikLog: console.log for your server',
-  description =
-    'console.log for your server. Get a link. Send it a line. Watch it land. No account, no agent, no dashboard.',
-  snap = false,
+  description = 'console.log for your server. Get a link. Send it a line. Watch it land. No account, no agent, no dashboard.',
+  noindex = false,
 } = Astro.props;
 
 const site = (Astro.site?.toString() ?? 'https://www.qiklog.com').replace(/\/$/, '');
@@ -17,12 +20,13 @@ const canonical = new URL(Astro.url.pathname, `${site}/`).toString();
 const ogImage = `${site}/og-image.png`;
 ---
 <!DOCTYPE html>
-<html lang="en" class:list={[{ snap }]}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#B94700" />
+    <meta name="theme-color" content="#0a0b0d" />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -39,20 +43,27 @@ const ogImage = `${site}/og-image.png`;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Theme before first paint, so a light-mode visitor never sees a dark flash. -->
+    <script is:inline>
+      (function () {
+        var theme = 'dark';
+        try {
+          theme = localStorage.getItem('qiklog-theme') || 'dark';
+        } catch (e) {}
+        if (theme === 'light') {
+          document.documentElement.classList.add('light');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
     <title>{title}</title>
   </head>
-  <body>
+  <body class="min-h-dvh bg-background text-foreground antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm"
+      >Skip to content</a
+    >
     <slot />
   </body>
 </html>
-
-<style is:global>
-  @import '../styles/global.css';
-  @import '../styles/log-line.css';
-</style>

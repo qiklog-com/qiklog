@@ -1,21 +1,20 @@
 /**
  * Shiki theme for every code block on the site: docs markdown (astro.config.mjs) and
- * <Code> on pages such as /skill/. It uses the same colors as the landing page samples
- * (src/lib/highlight.ts, .tok-* in HeroPlayground.astro) on the ink well, so a block in
- * the docs looks like the one on the home page. Each color is at least 4.5:1 on #2E2A26.
+ * <Code> on pages such as /skill/. Colors follow the site's syntax tokens on the dark code
+ * surface (#111318), so a docs block matches the samples on the home page.
  */
-const ink = '#2e2a26';
-const paper = '#ece6dc';
-const cmd = '#f2a65a';
-const flag = '#e8875a';
-const url = '#8fd1a6';
-const str = '#e6c07b';
-const key = '#7eb8e8';
-const kw = '#d6a1e0';
+const ink = '#111318';
+const paper = '#e6e8ec';
+const cmd = '#e6e8ec';
+const flag = '#a3a8b2';
+const url = '#f2f3f5';
+const str = '#eab67c';
+const key = '#8fc4ea';
+const kw = '#c3a1f2';
 const type = '#8fd1c9';
-const num = '#f0a0a0';
-const variable = '#e8a0c8';
-const punct = '#a99f94';
+const num = '#e8d27a';
+const variable = '#c3a1f2';
+const punct = '#8d93a0';
 
 /** @type {import('shiki').ThemeRegistration} */
 export const qiklogTheme = {

@@ -4,8 +4,11 @@ Static landing page and **end-user documentation**. The product UI lives on `app
 
 ## Stack
 
-- **[Astro](https://astro.build)** — HTML-first, ships zero JS by default
-- Brand per `docs/BRAND.md`: paper, ink, rust; Bricolage Grotesque / Public Sans / IBM Plex Mono
+- **[Astro](https://astro.build)** pages, with React islands for the live parts (demo feed, try-it demo, pricing tabs, /start)
+- Tailwind CSS v4; the design system is in `src/styles/site.css` (dark first, `html.light` for light, `--live` green for live states and the primary button only)
+- Geist and JetBrains Mono, self-hosted through `@fontsource-variable`
+- The look comes from the Lovable design handoff (Dec 2026). The feed components in `src/components/qiklog/` and their demo data in `src/lib/qiklog/` started as Lovable's code
+- Pages marked Preview or Planned (webhook catcher, short links, MCP, x402) are designs with sample data, not working features
 
 ## Commands
 

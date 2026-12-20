@@ -1,0 +1,403 @@
+/*
+ * Marketing site design system (Lovable handoff, Dec 2026).
+ * Dark first; html.light switches to the light palette. --live (#3DFF8B) is the single accent and
+ * means "live": pulses, fresh lines and the primary button. --live-readable is the green for small
+ * text, darker in light mode so it stays legible on white.
+ */
+@import "tailwindcss" source(none);
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+@source "../components";
+@source "../pages";
+@source "../layouts";
+@source "../hooks";
+@source "../lib";
+
+@custom-variant light (&:is(.light *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ * --popover colours dropdown, select, menu and popover panels and follows --card;
+ * --accent colours their highlighted item.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-live: var(--live);
+  --color-live-foreground: var(--live-foreground);
+  --color-live-readable: var(--live-readable);
+  --color-warning: var(--warning);
+  --color-level-trace: var(--level-trace);
+  --color-level-debug: var(--level-debug);
+  --color-level-info: var(--level-info);
+  --color-level-warn: var(--level-warn);
+  --color-level-error: var(--level-error);
+  --color-src-browser: var(--src-browser);
+  --color-src-server: var(--src-server);
+  --color-src-sql: var(--src-sql);
+  --color-syn-keyword: var(--syn-keyword);
+  --color-syn-string: var(--syn-string);
+  --color-syn-number: var(--syn-number);
+}
+
+/*
+ * QikLog is dark-first: :root holds the dark palette. .qk-light is the light palette, used only
+ * where the embed widget sits inside a light page.
+ * --live is the one vivid accent and means "live": the pulse, the fresh-line glow, the follow
+ * toggle and the primary button. Nothing else uses it; successful statuses stay neutral.
+ */
+:root {
+  color-scheme: dark;
+  --radius: 0.5rem;
+  --background: oklch(0.147 0.004 265);
+  --foreground: oklch(0.94 0.004 265);
+  --surface: oklch(0.178 0.006 265);
+  --card: oklch(0.208 0.008 265);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --live: oklch(0.885 0.215 151);
+  --live-foreground: oklch(0.17 0.04 152);
+  --live-readable: var(--live);
+  --warning: #d6be88;
+  --primary: var(--live);
+  --primary-foreground: var(--live-foreground);
+  --secondary: oklch(0.25 0.008 265);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.232 0.008 265);
+  --muted-foreground: oklch(0.68 0.012 265);
+  --subtle: oklch(0.52 0.012 265);
+  --accent: oklch(0.262 0.009 265);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.17 22);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.62 0.012 265);
+  --level-trace: oklch(0.56 0.012 265);
+  --level-debug: oklch(0.7 0.03 265);
+  --level-info: oklch(0.8 0.08 235);
+  --level-warn: oklch(0.85 0.13 92);
+  --level-error: oklch(0.72 0.165 22);
+  --src-browser: oklch(0.76 0.115 300);
+  --src-server: oklch(0.77 0.09 232);
+  --src-sql: oklch(0.8 0.105 58);
+  --syn-keyword: oklch(0.78 0.11 300);
+  --syn-string: oklch(0.82 0.1 58);
+  --syn-number: oklch(0.86 0.11 92);
+  --chart-1: var(--src-browser);
+  --chart-2: var(--src-server);
+  --chart-3: var(--src-sql);
+  --chart-4: var(--level-warn);
+  --chart-5: var(--level-error);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--live);
+  --sidebar-primary-foreground: var(--live-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+html.light,
+.qk-light {
+  color-scheme: light;
+  --background: oklch(0.985 0.002 265);
+  --foreground: oklch(0.22 0.012 265);
+  --surface: oklch(0.97 0.003 265);
+  --card: oklch(1 0 0);
+  --live: #3dff8b;
+  --live-foreground: #082414;
+  --live-readable: #126d39;
+  --warning: #775719;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --primary: var(--live);
+  --primary-foreground: var(--live-foreground);
+  --secondary: oklch(0.95 0.004 265);
+  --muted: oklch(0.955 0.004 265);
+  --muted-foreground: oklch(0.47 0.014 265);
+  --subtle: oklch(0.62 0.012 265);
+  --accent: oklch(0.94 0.005 265);
+  --border: oklch(0 0 0 / 10%);
+  --input: oklch(0 0 0 / 14%);
+  --ring: oklch(0.55 0.012 265);
+  --level-trace: oklch(0.62 0.012 265);
+  --level-debug: oklch(0.5 0.03 265);
+  --level-info: oklch(0.52 0.12 240);
+  --level-warn: oklch(0.6 0.13 75);
+  --level-error: oklch(0.56 0.2 25);
+  --src-browser: oklch(0.55 0.16 300);
+  --src-server: oklch(0.55 0.12 240);
+  --src-sql: oklch(0.6 0.13 55);
+  --syn-keyword: oklch(0.5 0.17 300);
+  --syn-string: oklch(0.52 0.13 55);
+  --syn-number: oklch(0.52 0.12 240);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+}
+
+/* A fresh line's glow: brightest on arrival, gone after a few seconds. */
+@utility qk-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--live) 15%, transparent),
+    color-mix(in oklab, var(--live) 4%, transparent) 55%,
+    transparent
+  );
+  box-shadow: inset 2px 0 0 var(--live);
+  animation: qk-glow-fade 4.5s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+
+@utility qk-slide-in {
+  animation: qk-slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The very first line on a new link gets a bigger, one-time welcome. */
+@utility qk-first {
+  animation: qk-first 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 2 both;
+  border-radius: var(--radius);
+}
+
+@utility qk-ping {
+  animation: qk-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@utility qk-scan {
+  animation: qk-scan 2.6s ease-in-out infinite;
+}
+
+@utility qk-shimmer {
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 22%, transparent), transparent);
+  background-size: 60% 100%;
+  background-repeat: no-repeat;
+  animation: qk-shimmer 1.4s linear infinite;
+}
+
+@utility qk-no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes qk-glow-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes qk-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes qk-first {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--live) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 18px color-mix(in oklab, var(--live) 0%, transparent);
+  }
+}
+
+@keyframes qk-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes qk-scan {
+  0%,
+  100% {
+    transform: translateX(-60%);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateX(160%);
+    opacity: 0.9;
+  }
+}
+
+@keyframes qk-shimmer {
+  from {
+    background-position: -80% 0;
+  }
+  to {
+    background-position: 220% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility qk-landed {
+  animation: qk-landed 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@utility qk-reveal {
+  animation: qk-reveal 0.36s ease-out both;
+}
+
+@keyframes qk-landed {
+  0% {
+    background-color: color-mix(in oklab, var(--live) 22%, transparent);
+    box-shadow: inset 2px 0 0 var(--live);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 2px 0 0 transparent;
+  }
+}
+
+@keyframes qk-reveal {
+  0% {
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* Faint grid and a soft green glow, behind the opening section of Home only. */
+.qk-hero-bg {
+  background-image:
+    radial-gradient(ellipse 50% 45% at 72% 48%, color-mix(in oklab, var(--live) 9%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4.5%, transparent) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+:focus-visible {
+  outline-color: var(--ring);
+}
+
+/* Docs article body: Markdown rendered by Astro. */
+.qk-prose {
+  color: var(--muted-foreground);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+.qk-prose > * + * { margin-top: 1rem; }
+.qk-prose h2 { margin-top: 2.5rem; font-size: 1.4rem; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); scroll-margin-top: 5rem; }
+.qk-prose h3 { margin-top: 1.75rem; font-size: 1.08rem; font-weight: 600; color: var(--foreground); scroll-margin-top: 5rem; }
+.qk-prose strong { color: var(--foreground); font-weight: 600; }
+.qk-prose a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--subtle); text-underline-offset: 3px; }
+.qk-prose a:hover { text-decoration-color: var(--foreground); }
+.qk-prose ul { list-style: disc; padding-left: 1.25rem; }
+.qk-prose ol { list-style: decimal; padding-left: 1.25rem; }
+.qk-prose li + li { margin-top: 0.35rem; }
+.qk-prose :not(pre) > code { font-family: var(--font-mono); font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 4px; background: var(--muted); color: var(--foreground); }
+.qk-prose pre { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; padding: 0.9rem 1rem; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto; background: #111318 !important; }
+.qk-prose table { width: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
+.qk-prose th, .qk-prose td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.qk-prose th { color: var(--foreground); font-weight: 600; }
+.qk-prose blockquote { border-left: 2px solid var(--border); padding-left: 1rem; }
+.qk-prose img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+.qk-prose hr { border-color: var(--border); }

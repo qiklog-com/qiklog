@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Icon from '../components/Icon.astro';
+import { CodeBlock } from '../components/site/code-block';
+import { X402Flow } from '../components/site/x402-flow';
+
+const agentRules = `When debugging deployed code, do not guess. Log to QIKLOG_URL and read it back.
+Send:  curl "$QIKLOG_URL" -d "checkout: cart was null"
+Read:  curl "$QIKLOG_URL/raw?last=50"`;
+
+const mcpConfig = `{
+  "mcpServers": {
+    "qiklog": {
+      "command": "npx",
+      "args": ["-y", "@qiklog/mcp"]
+    }
+  }
+}`;
+
+const forwarder = `npx @qiklog/mcp listen \\
+  --sink <sink_id> \\
+  --token <read_token> \\
+  --forward http://localhost:3000/api/webhooks/stripe`;
+
+const llms = `# QikLog
+> console.log for your server. Get a link, send it a line, watch it land.
+
+- Create a free link: POST https://qiklog.com/l
+- Send a line: POST <link> with the line as the body
+- Read as text: GET <link>/raw?last=50
+- MCP: npx -y @qiklog/mcp            (planned)
+- Paid sessions: x402, USDC           (planned)`;
+
+const tools = [
+  { name: 'qiklog_create_stream', body: 'Create a free stream, or request a private paid session.' },
+  { name: 'qiklog_write_line', body: 'Send a message with optional level and request ID.' },
+  { name: 'qiklog_read_tail', body: 'Read a small, filtered slice of the feed.' },
+  { name: 'qiklog_create_webhook_sink', body: 'Capture callbacks for inspection.' },
+  { name: 'qiklog_generate_qr_link', body: 'Create a short link and QR with a click stream.' },
+];
+
+const noisy = [
+  'INFO  GET /health 200 1ms',
+  'DEBUG cache hit products:list',
+  'INFO  GET /api/products 200 31ms',
+  'TRACE pool: 4 idle, 2 busy',
+  'INFO  GET /health 200 1ms',
+  'DEBUG cache miss cart:4471',
+  'INFO  POST /api/checkout 201 77ms',
+  'INFO  GET /api/orders/4478 200 115ms',
+  'TRACE gc gen0 collected',
+  'INFO  GET /health 200 1ms',
+  'DEBUG outbox poll: 0 pending',
+  'INFO  GET /api/products 200 28ms',
+];
+
+const preview = 'rounded border border-warning/40 px-1.5 py-0.5 font-mono text-[10.5px] tracking-wide text-warning uppercase';
+const h2 = 'text-[1.75rem] font-semibold tracking-tight text-balance sm:text-[2.25rem]';
+const lede = 'mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground';
+---
+<BaseLayout title="For AI agents · QikLog" description="Give a coding agent the useful lines: plain-text reads of a live log, and the MCP and x402 workflows on the way.">
+  <SiteNav />
+  <main id="main">
+    <section class="relative overflow-hidden">
+      <div class="mx-auto max-w-[1200px] px-5 pt-16 pb-16 lg:px-8 lg:pt-24">
+        <p class="font-mono text-xs tracking-wide text-muted-foreground">For AI agents</p>
+        <h1 class="mt-4 max-w-3xl text-[2.6rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[3.6rem]">Let your agent see what happened.</h1>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          Filtered logs, webhook callbacks and request context, without leaving its editor.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#works-today" class="group inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            Give your agent a link <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" />
+          </a>
+          <a href="/docs/log-links/#for-coding-agents" class="inline-flex h-11 items-center rounded-md border px-4 text-sm font-medium hover:bg-accent">Read agent docs</a>
+        </div>
+        <p class="mt-5 text-xs text-subtle">Plain-text reads and the Claude skill work today. Sections marked Planned are designs for what comes next.</p>
+      </div>
+    </section>
+
+    <section id="works-today" class="scroll-mt-20 border-t">
+      <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div>
+          <h2 class={h2}>Works today: one link, read as text.</h2>
+          <p class={lede}>
+            An agent debugging deployed code cannot open a dashboard, but it can use curl. Put these lines in CLAUDE.md or .cursor/rules and
+            give it a log link.
+          </p>
+          <a href="/skill/" class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline">
+            Or let Claude install QikLog with the skill <Icon name="arrow-right" class="size-3.5" />
+          </a>
+        </div>
+        <CodeBlock client:visible code={agentRules} label="CLAUDE.md" />
+      </div>
+    </section>
+
+    <section class="border-t bg-surface/50">
+      <div class="mx-auto max-w-[1200px] px-5 py-16 lg:px-8 lg:py-24">
+        <h2 class={h2}>Less noise. More context.</h2>
+        <p class={lede}>Start with a request ID or a short tail. The agent reads three lines that matter, not a scrollback.</p>
+        <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-xl border bg-card p-5">
+            <p class="text-sm font-medium text-muted-foreground">Everything</p>
+            <pre class="mt-3 overflow-hidden font-mono text-[12px] leading-6 text-subtle opacity-70" aria-label="A noisy log, sample">{noisy.join('\n')}</pre>
+          </div>
+          <div class="rounded-xl border border-foreground/20 bg-card p-5">
+            <p class="text-sm font-medium text-foreground">One request</p>
+            <pre class="mt-3 overflow-x-auto rounded-md border bg-background px-3 py-2 font-mono text-[12px] text-foreground">curl "$QIKLOG_URL/raw?correlation=01JF8Q2&last=50"</pre>
+            <pre class="mt-3 overflow-x-auto font-mono text-[12px] leading-6 text-foreground/90">{`14:32:01.104Z ERROR POST /api/checkout 500 116ms
+14:32:01.121Z INFO  Executed DbCommand (3ms) SELECT COUNT(*) ...
+14:32:01.156Z ERROR POST /api/checkout threw
+              InvalidOperationException: cart was null`}</pre>
+            <p class="mt-3 text-xs text-muted-foreground">Sample output.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mcp" class="scroll-mt-20 border-t">
+      <div class="mx-auto max-w-[1200px] px-5 py-16 lg:px-8 lg:py-24">
+        <div class="flex flex-wrap items-center gap-3"><h2 class={h2}>An MCP server for QikLog.</h2><span class={preview}>Planned</span></div>
+        <p class={lede}>Five tools your agent can call directly. The package is not published yet, so this config will not run today.</p>
+        <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <CodeBlock client:visible code={mcpConfig} label="mcp.json" note="Free use needs no keys. Never paste a wallet key into a website." />
+          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {tools.map((tool) => (
+              <li class="rounded-xl border bg-card p-4">
+                <p class="font-mono text-[13px] text-foreground">{tool.name}</p>
+                <p class="mt-1.5 text-sm leading-6 text-muted-foreground">{tool.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="x402" class="scroll-mt-20 border-t bg-surface/50">
+      <div class="mx-auto max-w-[1200px] px-5 py-16 lg:px-8 lg:py-24">
+        <div class="flex flex-wrap items-center gap-3"><h2 class={h2}>Pay per use with x402.</h2><span class={preview}>Planned</span></div>
+        <p class={lede}>An agent can pay for a private session itself: $0.01 USDC for 7 days and 2,000 lines. No account, no subscription.</p>
+        <div class="mt-10"><X402Flow client:visible /></div>
+        <a href="/pricing/#x402" class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline">See x402 prices <Icon name="arrow-right" class="size-3.5" /></a>
+      </div>
+    </section>
+
+    <section class="border-t">
+      <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div>
+          <div class="flex flex-wrap items-center gap-3"><h2 class={h2}>Bring callbacks to localhost.</h2><span class={preview}>Planned</span></div>
+          <p class={lede}>A webhook sink catches the callback, and a local listener forwards it to your app over a server-sent event stream.</p>
+          <ol class="mt-8 flex flex-wrap items-center gap-2 font-mono text-xs">
+            {['Cloud webhook', 'QikLog sink', 'Local listener', 'localhost', 'Feed'].map((step, i) => (
+              <>
+                {i > 0 ? <li class="text-subtle" aria-hidden="true">→</li> : null}
+                <li class="rounded-md border bg-card px-2.5 py-1.5 text-foreground">{step}</li>
+              </>
+            ))}
+          </ol>
+        </div>
+        <CodeBlock client:visible code={forwarder} label="terminal" />
+      </div>
+    </section>
+
+    <section class="border-t bg-surface/50">
+      <div class="mx-auto max-w-[1200px] px-5 py-16 lg:px-8 lg:py-24">
+        <h2 class={h2}>Skills for your stack.</h2>
+        <p class={lede}>Each skill carries one request ID from the browser to the server to SQL.</p>
+        <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <a href="/skill/" class="group rounded-xl border bg-card p-6 hover:border-foreground/25">
+            <p class="text-[17px] font-semibold tracking-tight">ASP.NET Core</p>
+            <p class="mt-1.5 text-sm leading-6 text-muted-foreground">ILogger or Serilog, EF Core SQL and a browser script tag.</p>
+            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground">Get the skill <Icon name="arrow-right" class="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+          </a>
+          <div class="rounded-xl border bg-card p-6">
+            <div class="flex items-center gap-2"><p class="text-[17px] font-semibold tracking-tight">Node.js / TypeScript</p><span class={preview}>Planned</span></div>
+            <p class="mt-1.5 text-sm leading-6 text-muted-foreground">Express or Next.js, with Prisma or Drizzle queries.</p>
+          </div>
+          <div class="rounded-xl border bg-card p-6">
+            <div class="flex items-center gap-2"><p class="text-[17px] font-semibold tracking-tight">Python</p><span class={preview}>Planned</span></div>
+            <p class="mt-1.5 text-sm leading-6 text-muted-foreground">FastAPI or Flask, with SQLAlchemy queries.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t">
+      <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
+        <div>
+          <div class="flex flex-wrap items-center gap-3"><h2 class={h2}>Discoverable by agents.</h2><span class={preview}>Planned</span></div>
+          <p class={lede}>A short /llms.txt tells an agent what QikLog does and how to use it. This is a preview; the file is not published.</p>
+        </div>
+        <div class="overflow-hidden rounded-lg border bg-card">
+          <p class="border-b px-4 py-2 font-mono text-[11px] text-muted-foreground">/llms.txt · preview</p>
+          <pre class="overflow-x-auto px-4 py-3.5 font-mono text-[12.5px] leading-6 text-foreground/90">{llms}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t bg-surface/50">
+      <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-24">
+        <div>
+          <div class="flex flex-wrap items-center gap-3"><h2 class={h2}>Secrets scrubbed before storage.</h2><span class={preview}>Planned</span></div>
+          <p class={lede}>Designed to mask common secrets before a line is stored. Until then, do not log passwords, tokens or customer data to a link.</p>
+        </div>
+        <div class="space-y-2 font-mono text-[12.5px]">
+          <div class="rounded-lg border bg-card px-4 py-3"><span class="text-subtle">before </span><span class="text-foreground/90">authorization: Bearer &lt;sample secret&gt;</span></div>
+          <div class="rounded-lg border border-foreground/20 bg-card px-4 py-3"><span class="text-subtle">after&nbsp; </span><span class="text-foreground">authorization: Bearer [REDACTED]</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
