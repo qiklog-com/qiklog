@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+/** Real releases, from the merged pull requests on main. Newest first. */
+const entries = [
+  {
+    date: '2026-12-14',
+    title: 'Tail a link from your terminal',
+    bullets: [
+      'qiklog tail LINK streams a log link in the terminal, with a list and a detail view.',
+      'Pipe it into grep like any other tail.',
+    ],
+    visual: 'tail',
+  },
+  {
+    date: '2026-12-14',
+    title: 'Request cards in the embed and the playground',
+    bullets: [
+      'The <qiklog-tail> embed groups lines into request cards too.',
+      'Lanes and levels have icons, with the word in a tooltip.',
+      'The tail follows new lines and stops when you scroll up.',
+    ],
+    visual: 'card',
+  },
+  {
+    date: '2026-12-13',
+    title: 'Request cards',
+    bullets: [
+      'Lines that share an x-correlation-id fold into one card with a browser, server and SQL timeline.',
+      'SQL and stack traces are highlighted inside the card.',
+    ],
+    visual: 'trace',
+  },
+  {
+    date: '2026-12-13',
+    title: 'Trace a request from browser to database',
+    bullets: [
+      'A browser script tag stamps every fetch with an x-correlation-id.',
+      'builder.Logging.AddQikLog(link) sends every ILogger line to a log link.',
+      'A Claude skill installs all of it in an ASP.NET Core app.',
+    ],
+    visual: 'sources',
+  },
+  {
+    date: '2026-12-13',
+    title: 'Embed a log on any page',
+    bullets: ['A web component shows a live log link on your own site, in light or dark.', 'Filter an embed to one request with ?correlation.'],
+    visual: 'embed',
+  },
+  {
+    date: '2026-11-22',
+    title: 'Log links',
+    bullets: ['One address to send a line to and open in a browser. No account, no key.', 'Read it as plain text with /raw, for terminals and coding agents.'],
+    visual: 'link',
+  },
+  {
+    date: '2026-11-21',
+    title: 'Pro checkout is live',
+    bullets: ['Free up to 10,000 lines a month; Pro is $9/month for 500,000.', 'Over the limit, new lines pause and existing logs stay readable.'],
+    visual: 'plan',
+  },
+];
+
+const fmt = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const box = 'mt-5 rounded-lg border bg-card px-3 py-2.5 font-mono text-[12px] leading-6';
+---
+<BaseLayout title="Changelog · QikLog" description="QikLog product updates and workflow improvements.">
+  <SiteNav />
+  <main id="main" class="mx-auto max-w-[880px] px-5 pt-16 pb-24 lg:px-8 lg:pt-24">
+    <h1 class="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.02em] sm:text-[3.2rem]">What’s new in QikLog.</h1>
+    <p class="mt-4 text-lg text-muted-foreground">Small updates. Less friction.</p>
+
+    <ol class="mt-14 border-l">
+      {entries.map((entry) => (
+        <li class="relative pb-14 pl-6 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:pl-0">
+          <span class="absolute top-2 -left-[4.5px] size-2 rounded-full border bg-background sm:hidden" aria-hidden="true"></span>
+          <time datetime={entry.date} class="block text-sm text-muted-foreground sm:pt-0.5 sm:pl-6">{fmt(entry.date)}</time>
+          <article class="mt-1 min-w-0 sm:mt-0">
+            <h2 class="text-xl font-semibold tracking-tight">{entry.title}</h2>
+            <ul class="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-7 text-muted-foreground marker:text-subtle">
+              {entry.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+            {entry.visual === 'tail' && (
+              <div class={box}>
+                <div class="truncate text-foreground"><span class="text-subtle">$ </span>qiklog tail https://qiklog.com/l/k7mq2x9d4fab</div>
+                <div class="truncate text-muted-foreground"><span class="text-level-info">info </span><span class="text-src-server">server </span>Request finished 200 72ms</div>
+              </div>
+            )}
+            {entry.visual === 'card' && (
+              <div class={box}>
+                <div class="flex items-center gap-3"><span class="text-muted-foreground">POST</span><span class="text-foreground">/api/checkout</span><span class="ml-auto text-foreground/85">201</span><span class="text-muted-foreground">77ms</span></div>
+              </div>
+            )}
+            {entry.visual === 'trace' && (
+              <div class:list={[box, 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 text-[11px]']}>
+                <span class="text-src-browser">BROWSER</span><div class="relative h-1.5 rounded-full bg-foreground/8"><span class="absolute inset-y-0 left-0 w-full rounded-full bg-src-browser"></span></div>
+                <span class="text-src-server">SERVER</span><div class="relative h-1.5 rounded-full bg-foreground/8"><span class="absolute inset-y-0 left-[12%] w-[66%] rounded-full bg-src-server"></span></div>
+                <span class="text-src-sql">SQL</span><div class="relative h-1.5 rounded-full bg-foreground/8"><span class="absolute inset-y-0 left-[30%] w-[30%] rounded-full bg-src-sql"></span></div>
+              </div>
+            )}
+            {entry.visual === 'sources' && (
+              <div class="mt-5 flex flex-wrap gap-2 font-mono text-xs">
+                <span class="rounded-md border bg-card px-2.5 py-1.5 text-src-browser">browser · 01JF8Q2</span>
+                <span class="rounded-md border bg-card px-2.5 py-1.5 text-src-server">server · 01JF8Q2</span>
+                <span class="rounded-md border bg-card px-2.5 py-1.5 text-src-sql">sql · 01JF8Q2</span>
+              </div>
+            )}
+            {entry.visual === 'embed' && <div class:list={[box, 'text-muted-foreground']}>&lt;qiklog-tail link="…" theme="light"&gt;&lt;/qiklog-tail&gt;</div>}
+            {entry.visual === 'link' && <div class:list={[box, 'text-muted-foreground']}><span class="text-foreground">curl</span> -X POST https://qiklog.com/l</div>}
+            {entry.visual === 'plan' && (
+              <div class="mt-5 flex flex-wrap gap-2 text-sm">
+                <span class="rounded-md border bg-card px-3 py-1.5">Free · 10,000 lines</span>
+                <span class="rounded-md border bg-card px-3 py-1.5">Pro · $9/month</span>
+              </div>
+            )}
+          </article>
+        </li>
+      ))}
+    </ol>
+  </main>
+  <SiteFooter />
+</BaseLayout>

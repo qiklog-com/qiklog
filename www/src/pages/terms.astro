@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 const appUrl = import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081';
 ---
 <BaseLayout title="Terms of Service · QikLog" description="QikLog terms of service (pre-launch draft).">
   <SiteNav appUrl={appUrl} />
-  <main class="legal container glass" style="margin: 2rem auto; padding: 2rem; max-width: 720px;">
-    <h1>Terms of Service</h1>
+  <main id="main" class="mx-auto max-w-[760px] px-5 pt-16 pb-24 lg:pt-24"><article class="qk-prose">
+    <h1 class="text-[2.25rem] leading-tight font-semibold tracking-tight text-foreground">Terms of Service</h1>
     <p><em>Last updated: May 2026 — pre-revenue draft. Replace with lawyer-reviewed text before accepting payments.</em></p>
     <h2>Service</h2>
     <p>QikLog provides real-time log ingestion and tailing for developers. The service is offered as-is during pre-alpha.</p>
@@ -17,6 +18,6 @@ const appUrl = import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081';
     <p>We target best-effort uptime with no SLA on the free tier. Paid tiers may include stated limits in product docs.</p>
     <h2>Contact</h2>
     <p>Questions: hello@qiklog.com (placeholder).</p>
-    <p><a href="/">← Home</a></p>
-  </main>
+  </article></main>
+  <SiteFooter />
 </BaseLayout>

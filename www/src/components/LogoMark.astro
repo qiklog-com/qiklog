@@ -1,0 +1,13 @@
+---
+/** The QikLog mark from the Lovable design: three log lines, the newest one live. */
+interface Props {
+  class?: string;
+}
+const { class: className = 'size-6' } = Astro.props;
+---
+<svg viewBox="0 0 32 32" class={className} aria-hidden="true">
+  <rect width="32" height="32" rx="8" class="fill-card" />
+  <rect x="7" y="8" width="18" height="3.5" rx="1.75" class="fill-subtle/60" />
+  <rect x="7" y="14.25" width="13" height="3.5" rx="1.75" class="fill-muted-foreground" />
+  <rect x="7" y="20.5" width="9" height="3.5" rx="1.75" class="fill-live" />
+</svg>

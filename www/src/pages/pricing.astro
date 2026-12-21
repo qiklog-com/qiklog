@@ -2,23 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import PricingCard from '../components/PricingCard.astro';
-
-const appUrl = (import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081').replace(/\/$/, '');
-const tryUrl = `${appUrl}/`;
-const billingUrl = `${appUrl}/billing`;
-const signUpUrl = `${appUrl}/signup`;
+import { Pricing } from '../components/site/pricing';
+import { billingUrl, signUpUrl } from '../lib/site';
 ---
 <BaseLayout title="Pricing · QikLog" description="QikLog is free up to 10,000 log lines a month. Pro is $9/month for 500,000. Cancel anytime.">
-  <SiteNav appUrl={tryUrl} />
-  <main class="wrap container">
-    <PricingCard billingUrl={billingUrl} signUpUrl={signUpUrl} />
+  <SiteNav />
+  <main id="main" class="mx-auto max-w-[1200px] px-5 pt-16 pb-24 lg:px-8 lg:pt-24">
+    <header class="mx-auto max-w-2xl text-center">
+      <h1 class="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.02em] text-balance sm:text-[3.4rem]">Start free. Choose how you pay.</h1>
+      <p class="mt-4 text-lg text-muted-foreground">Plans for people. Pay-per-use for x402 callers.</p>
+    </header>
+    <div class="mt-12">
+      <Pricing client:load signUpUrl={signUpUrl} billingUrl={billingUrl} />
+    </div>
   </main>
   <SiteFooter />
 </BaseLayout>
-
-<style>
-  .wrap {
-    padding: 3rem 0 4rem;
-  }
-</style>

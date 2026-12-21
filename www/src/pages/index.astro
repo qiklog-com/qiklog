@@ -1,128 +1,292 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
-import LinkHero from '../components/LinkHero.astro';
-import SkillTeaser from '../components/SkillTeaser.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-
-const appUrl = (import.meta.env.PUBLIC_APP_URL ?? 'http://localhost:5081').replace(/\/$/, '');
-const apiUrl = (
-  import.meta.env.PUBLIC_API_URL ?? (import.meta.env.PROD ? 'https://api.qiklog.com' : 'http://localhost:5080')
-).replace(/\/$/, '');
-const signUpUrl = `${appUrl}/signup`;
+import Icon from '../components/Icon.astro';
+import Section from '../components/Section.astro';
+import { HeroFeed } from '../components/qiklog/hero-feed';
+import { TryItDemo } from '../components/qiklog/try-it';
+import { TraceSample } from '../components/qiklog/trace-sample';
+import { Snippets } from '../components/qiklog/snippets-island';
 
 const title = 'QikLog: console.log for your server';
-const description =
-  'console.log for your server. Get a link. Send it a line. Watch it land. No account, no agent, no dashboard.';
+const description = 'Get a link, send a line and watch your logs land in a live feed. No account, no agent, no dashboard.';
+
+const steps = [
+  { n: '01', name: 'Link', title: 'Get a link', body: 'Get a destination for your logs. One click, no account.', code: 'qiklog.com/l/k7mq2x9d4fab' },
+  { n: '02', name: 'Line', title: 'Send it a line', body: 'Send one message from your app or terminal. The body is the line.', code: 'curl LINK -d "it broke"' },
+  { n: '03', name: 'Land', title: 'Watch it land', body: 'Open the link and watch it appear in your browser, live.', code: 'info  it broke  · now' },
+];
+
+const stacks = ['.NET', 'Node.js', 'Python', 'Browser', 'curl'];
+const tools = ['Claude Code', 'Cursor'];
+
+const card = 'rounded-xl border bg-card p-6';
+const cardTitle = 'text-[17px] font-semibold tracking-tight';
+const cardBody = 'mt-1.5 text-sm leading-6 text-muted-foreground';
+const chip = 'rounded border px-1.5 py-px font-mono text-[10px] tracking-wide text-muted-foreground uppercase';
 ---
 <BaseLayout title={title} description={description}>
-  <SiteNav appUrl={appUrl} />
-  <main>
-    <section class="hero container" id="log-link">
-      <h1>console.log for your server.</h1>
-      <p class="lede">Get a link. Send it a line. Watch it land.</p>
-      <LinkHero appUrl={appUrl} apiUrl={apiUrl} />
+  <SiteNav />
+  <main id="main">
+    <!-- Opening: the headline beside the product itself -->
+    <section class="relative overflow-hidden">
+      <div class="qk-hero-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="relative mx-auto grid max-w-[1200px] items-center gap-12 px-5 pt-14 pb-20 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:px-8 lg:pt-24 lg:pb-28">
+        <div>
+          <p class="font-mono text-xs tracking-wide text-muted-foreground">A link. A line. A live feed.</p>
+          <h1 class="mt-4 text-[2.6rem] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[3.4rem] xl:text-[4.25rem]">console.log for your server.</h1>
+          <p class="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">
+            Get a link. Send it a line. Watch it land. Follow one request across browser, server and SQL.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              href="/start/"
+              class="group inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              Get a link, free
+              <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href="#see-it-live" class="inline-flex h-11 items-center gap-1.5 rounded-md border px-4 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2">
+              See it live
+            </a>
+          </div>
+          <p class="mt-5 text-xs text-subtle">No account required. 24 hours. 500 lines.</p>
+        </div>
+        <HeroFeed client:only="react" />
+      </div>
     </section>
 
-    <SkillTeaser />
+    <!-- Link, line, land -->
+    <section class="border-y bg-surface/50">
+      <div class="mx-auto max-w-[1200px] px-5 lg:px-8">
+        <h2 class="pt-14 text-[1.75rem] font-semibold tracking-tight text-balance sm:text-[2.25rem]">Three steps to your first log.</h2>
+        <ol class="grid md:grid-cols-3">
+          {steps.map((step) => (
+            <li class="py-8 md:px-8 md:first:pl-0 md:last:pr-0">
+              <div class="flex items-center gap-3 text-xs text-subtle">
+                <span class="font-mono">{step.n}</span>
+                <span class="font-mono tracking-widest uppercase">{step.name}</span>
+              </div>
+              <h3 class="mt-4 text-lg font-semibold tracking-tight">{step.title}</h3>
+              <p class="mt-1.5 text-sm leading-6 text-muted-foreground">{step.body}</p>
+              <code class="mt-4 inline-block rounded-md border bg-background/60 px-2.5 py-1 font-mono text-xs text-muted-foreground">{step.code}</code>
+            </li>
+          ))}
+        </ol>
+        <div class="pb-14">
+          <Snippets client:visible ids={['curl', 'javascript', 'csharp', 'python']} />
+        </div>
+      </div>
+    </section>
 
-    <section class="facts container" aria-label="What QikLog is not, and what it costs">
-      <ul class="not">
-        <li><strong>No dashboard</strong> to configure.</li>
-        <li><strong>No agent</strong> to install.</li>
-        <li><strong>No query language</strong> to learn.</li>
-      </ul>
-      <p class="price">
-        Free up to 10,000 lines a month. Pro is $9/mo, cancel anytime.
-        <a href={signUpUrl}>Create a free account</a>
+    <!-- Feature bento -->
+    <Section title="Find what happened. Keep moving." lede="Everything you need to see a running request, and nothing you have to configure first.">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <article class:list={[card, 'lg:col-span-2']}>
+          <h3 class={cardTitle}>Live tail</h3>
+          <p class={cardBody}>New lines. Right now.</p>
+          <div class="mt-5 overflow-hidden rounded-lg border bg-background font-mono text-[12px] leading-7">
+            <div class="flex gap-3 px-3"><span class="text-subtle">14:32:01.104</span><span class="w-11 text-level-info">INFO</span><span class="text-src-browser">browser</span><span class="truncate text-foreground/90">POST /api/checkout</span></div>
+            <div class="flex gap-3 px-3"><span class="text-subtle">14:32:01.121</span><span class="w-11 text-level-info">INFO</span><span class="text-src-server">server</span><span class="truncate text-foreground/90">Checkout started</span></div>
+            <div class="flex gap-3 px-3"><span class="text-subtle">14:32:01.138</span><span class="w-11 text-level-debug">DEBUG</span><span class="text-src-sql">sql&nbsp;&nbsp;&nbsp;</span><span class="truncate text-foreground/90">SELECT inventory · 12ms</span></div>
+            <div class="relative flex gap-3 px-3 bg-live/[0.06] shadow-[inset_2px_0_0_var(--live)]"><span class="text-subtle">14:32:01.156</span><span class="w-11 text-level-warn">WARN</span><span class="text-src-server">server</span><span class="truncate text-foreground">Inventory low</span></div>
+          </div>
+        </article>
+
+        <article class={card}>
+          <h3 class={cardTitle}>Zero install</h3>
+          <p class={cardBody}>Start with a link, not a log stack.</p>
+          <div class="mt-6 flex items-center gap-2 font-mono text-xs">
+            <span class="rounded-md border bg-background px-2 py-1 text-foreground">link</span>
+            <span class="text-subtle" aria-hidden="true">→</span>
+            <span class="rounded-md border bg-background px-2 py-1 text-foreground">line</span>
+            <span class="text-subtle" aria-hidden="true">→</span>
+            <span class="rounded-md border bg-background px-2 py-1 text-foreground">feed</span>
+          </div>
+        </article>
+
+        <article class={card}>
+          <h3 class={cardTitle}>End-to-end tracing</h3>
+          <p class={cardBody}>Follow the same request ID.</p>
+          <ul class="mt-5 space-y-1.5 font-mono text-xs">
+            <li class="flex items-center justify-between rounded-md border bg-background px-2.5 py-1.5"><span class="text-src-browser">BROWSER</span><span class="text-muted-foreground">req_89a</span></li>
+            <li class="flex items-center justify-between rounded-md border bg-background px-2.5 py-1.5"><span class="text-src-server">SERVER</span><span class="text-muted-foreground">req_89a</span></li>
+            <li class="flex items-center justify-between rounded-md border bg-background px-2.5 py-1.5"><span class="text-src-sql">SQL</span><span class="text-muted-foreground">req_89a</span></li>
+          </ul>
+        </article>
+
+        <article class:list={[card, 'lg:col-span-2']}>
+          <h3 class={cardTitle}>Request cards</h3>
+          <p class={cardBody}>One request, the whole story. Lines that share an x-correlation-id fold into one card.</p>
+          <div class="mt-5 rounded-lg border bg-background p-3">
+            <div class="flex items-center gap-3 font-mono text-[12px]">
+              <span class="font-semibold text-muted-foreground">POST</span>
+              <span class="truncate text-foreground">/api/checkout</span>
+              <span class="ml-auto text-foreground/85">201</span>
+              <span class="text-muted-foreground">77ms</span>
+            </div>
+            <div class="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 text-[11px]">
+              <span class="font-mono text-src-browser">BROWSER</span><div class="relative h-1.5 rounded-full bg-foreground/8"><span class="absolute inset-y-0 left-0 w-full rounded-full bg-src-browser"></span></div><span class="font-mono text-muted-foreground">77ms</span>
+              <span class="font-mono text-src-server">SERVER</span><div class="relative h-1.5 rounded-full bg-foreground/8"><span class="absolute inset-y-0 left-[12%] w-[66%] rounded-full bg-src-server"></span></div><span class="font-mono text-muted-foreground">50ms</span>
+              <span class="font-mono text-src-sql">SQL</span><div class="relative h-1.5 rounded-full bg-foreground/8"><span class="absolute inset-y-0 left-[24%] w-[28%] rounded-full bg-src-sql"></span><span class="absolute inset-y-0 left-[56%] w-[22%] rounded-full bg-src-sql"></span></div><span class="font-mono text-muted-foreground">38ms</span>
+            </div>
+          </div>
+        </article>
+
+        <article class={card}>
+          <h3 class={cardTitle}>Terminal tail</h3>
+          <p class={cardBody}>Read logs where you work.</p>
+          <div class="mt-5 rounded-lg border bg-background px-3 py-2 font-mono text-[11.5px] leading-6 text-muted-foreground">
+            <div class="truncate text-foreground"><span class="text-subtle">$ </span>qiklog tail k7mq2x9d4fab | grep -i error</div>
+            <div class="truncate"><span class="text-level-error">error</span> 500 POST /checkout</div>
+          </div>
+        </article>
+
+        <article class={card}>
+          <h3 class={cardTitle}>Embeds</h3>
+          <p class={cardBody}>Put the feed next to the problem, in light or dark.</p>
+          <div class="mt-5 rounded-lg border bg-background px-3 py-2 font-mono text-[11.5px] leading-6 text-muted-foreground">
+            &lt;qiklog-tail link="…" /&gt;
+          </div>
+        </article>
+
+        <article class={card}>
+          <div class="flex items-center gap-2"><h3 class={cardTitle}>AI agents</h3></div>
+          <p class={cardBody}>Give your agent the useful lines, as plain text.</p>
+          <div class="mt-5 rounded-lg border bg-background px-3 py-2 font-mono text-[11.5px] leading-6 text-muted-foreground">
+            <span class="text-foreground">curl</span> "$QIKLOG_URL/raw?last=50"
+          </div>
+          <a href="/agents/" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline">For AI agents <Icon name="arrow-right" class="size-3.5" /></a>
+        </article>
+
+        <article class={card}>
+          <div class="flex items-center gap-2"><h3 class={cardTitle}>Webhook catcher</h3><span class={chip}>Preview</span></div>
+          <p class={cardBody}>See callbacks as they arrive.</p>
+          <div class="mt-5 flex items-center gap-2 rounded-lg border bg-background px-3 py-2 font-mono text-[11.5px]">
+            <span class="rounded border border-level-info/30 bg-level-info/10 px-1.5 text-level-info">POST</span>
+            <span class="truncate text-muted-foreground">checkout.session.completed</span>
+            <span class="ml-auto text-foreground/85">200</span>
+          </div>
+          <a href="/webhooks/" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline">See the design <Icon name="arrow-right" class="size-3.5" /></a>
+        </article>
+
+        <article class={card}>
+          <div class="flex items-center gap-2"><h3 class={cardTitle}>Short link + QR</h3><span class={chip}>Preview</span></div>
+          <p class={cardBody}>Watch clicks land like logs.</p>
+          <div class="mt-5 flex items-center gap-2 rounded-lg border bg-background px-3 py-2 font-mono text-[11.5px] text-muted-foreground">
+            <span class="text-foreground">Redirect</span><span class="truncate">Mobile · United Kingdom</span><span class="ml-auto text-subtle">now</span>
+          </div>
+          <a href="/short-links/" class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline">See the design <Icon name="arrow-right" class="size-3.5" /></a>
+        </article>
+      </div>
+    </Section>
+
+    <!-- The trace story -->
+    <section class="border-t">
+      <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:px-8 lg:py-24">
+        <div>
+          <h2 class="text-[1.75rem] font-semibold tracking-tight text-balance sm:text-[2.25rem]">One id, from the click to the query.</h2>
+          <p class="mt-4 text-[15px] leading-7 text-muted-foreground">
+            A single x-correlation-id ties one request together, so the feed shows requests, not a pile of lines.
+          </p>
+          <dl class="mt-8 space-y-5">
+            <div>
+              <dt class="font-mono text-xs tracking-wide text-src-browser uppercase">Browser</dt>
+              <dd class="mt-1 text-sm leading-6 text-muted-foreground">The script tag stamps every fetch with an x-correlation-id and logs when it returns.</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-xs tracking-wide text-src-server uppercase">Server</dt>
+              <dd class="mt-1 text-sm leading-6 text-muted-foreground">ASP.NET Core picks the id up from the header, so every ILogger line in that request carries it.</dd>
+            </div>
+            <div>
+              <dt class="font-mono text-xs tracking-wide text-src-sql uppercase">SQL</dt>
+              <dd class="mt-1 text-sm leading-6 text-muted-foreground">EF Core commands arrive with their text and duration, under the same id.</dd>
+            </div>
+          </dl>
+          <a href="/docs/tracing/" class="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:underline">Trace a request <Icon name="arrow-right" class="size-3.5" /></a>
+        </div>
+        <TraceSample client:visible />
+      </div>
+    </section>
+
+    <!-- Try it now -->
+    <section id="see-it-live" class="scroll-mt-20 border-t bg-surface/50">
+      <div class="mx-auto max-w-[1200px] px-5 py-16 lg:px-8 lg:py-24">
+        <h2 class="text-[1.75rem] font-semibold tracking-tight text-balance sm:text-[2.25rem]">Send a line. Watch it land.</h2>
+        <p class="mt-3 max-w-xl text-[15px] leading-7 text-muted-foreground">A local demo. No setup, no real logs sent.</p>
+        <div class="mt-10">
+          <TryItDemo client:only="react" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Compatibility -->
+    <section class="border-t">
+      <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center lg:px-8 lg:py-24">
+        <div>
+          <h2 class="text-[1.75rem] font-semibold tracking-tight text-balance sm:text-[2.25rem]">Works with the tools you already use.</h2>
+          <p class="mt-4 text-[15px] leading-7 text-muted-foreground">
+            One line in Program.cs sends every ILogger call. One script tag covers the browser. Anything that can make an HTTP request can write a line.
+          </p>
+          <ul class="mt-7 flex flex-wrap gap-2" aria-label="Stacks">
+            {stacks.map((name) => <li class="rounded-md border bg-card px-3 py-1.5 font-mono text-xs text-foreground">{name}</li>)}
+          </ul>
+          <ul class="mt-2 flex flex-wrap gap-2" aria-label="Coding agents">
+            {tools.map((name) => <li class="rounded-md border px-3 py-1.5 font-mono text-xs text-muted-foreground">{name}</li>)}
+          </ul>
+        </div>
+        <Snippets client:visible ids={['dotnet', 'serilog', 'browser', 'tail']} />
+      </div>
+      <!-- Customer quotes go here once there are real, attributed ones with permission. Hidden until then. -->
+    </section>
+
+    <!-- Comparison -->
+    <Section title="Debug now. Configure less.">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-foreground/20 bg-card p-6">
+          <p class="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">QikLog · three steps</p>
+          <ol class="mt-5 flex flex-wrap items-center gap-2 font-mono text-sm">
+            <li class="rounded-md border bg-background px-2.5 py-1.5 text-foreground">Get a link</li>
+            <li class="text-subtle" aria-hidden="true">→</li>
+            <li class="rounded-md border bg-background px-2.5 py-1.5 text-foreground">send a line</li>
+            <li class="text-subtle" aria-hidden="true">→</li>
+            <li class="rounded-md border bg-background px-2.5 py-1.5 text-foreground">watch it land</li>
+          </ol>
+        </div>
+        <div class="rounded-xl border bg-card/50 p-6">
+          <p class="font-mono text-[11px] tracking-widest text-subtle uppercase">A log stack · infrastructure to configure</p>
+          <ol class="mt-5 flex flex-wrap items-center gap-2 font-mono text-sm text-muted-foreground">
+            <li class="rounded-md border px-2.5 py-1.5">Provision</li>
+            <li class="text-subtle" aria-hidden="true">→</li>
+            <li class="rounded-md border px-2.5 py-1.5">configure ingestion</li>
+            <li class="text-subtle" aria-hidden="true">→</li>
+            <li class="rounded-md border px-2.5 py-1.5">manage storage</li>
+            <li class="text-subtle" aria-hidden="true">→</li>
+            <li class="rounded-md border px-2.5 py-1.5">create views</li>
+          </ol>
+        </div>
+      </div>
+      <p class="mt-6 text-sm text-muted-foreground">
+        Monitoring suites are for when it is serious. QikLog is for right now. Free up to 10,000 lines a month with an account; Pro is $9/mo. <a href="/pricing/" class="text-foreground underline decoration-subtle underline-offset-4 hover:decoration-foreground">See pricing</a>
       </p>
-      <p class="also">
-        There is a <a href="/docs/serilog/">Serilog sink</a>, a <a href="/docs/cli/">CLI</a>, and
-        <a href="/docs/log-links/">plain-text reads for terminals and coding agents</a>.
-        Monitoring suites are for when it is serious. QikLog is for right now.
-      </p>
+    </Section>
+
+    <!-- Final band -->
+    <section class="border-t">
+      <div class="mx-auto flex max-w-[1200px] flex-col items-center px-5 py-20 text-center lg:px-8 lg:py-28">
+        <h2 class="max-w-xl text-[2rem] font-semibold tracking-tight text-balance sm:text-[2.6rem]">Your next bug needs a link.</h2>
+        <p class="mt-4 text-muted-foreground">Start free. Send one line.</p>
+        <a
+          href="/start/"
+          class="group mt-8 inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Get a link, free
+          <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-0.5" />
+        </a>
+        <p class="mt-4 text-xs text-subtle">24 hours · 500 lines · No account required</p>
+      </div>
     </section>
   </main>
   <SiteFooter />
 </BaseLayout>
-
-<style>
-  .hero {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    padding: 3rem 0 2.25rem;
-  }
-
-  h1 {
-    margin: 0;
-    font-family: var(--ql-font-display);
-    font-weight: 800;
-    font-size: clamp(2.2rem, 5.4vw, 3.4rem);
-    line-height: 1.06;
-    letter-spacing: -0.02em;
-    color: var(--ql-ink);
-  }
-
-  .lede {
-    margin: -0.35rem 0 0.4rem;
-    font-size: 1.2rem;
-    line-height: 1.45;
-    color: var(--ql-ink-muted);
-  }
-
-  .facts {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding: 1.75rem 0 3rem;
-    border-top: 1px solid var(--ql-hairline);
-  }
-
-  .not {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 1rem;
-    color: var(--ql-ink-muted);
-  }
-
-  .not strong {
-    color: var(--ql-ink);
-    font-weight: 600;
-  }
-
-  .price,
-  .also {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: var(--ql-ink-muted);
-  }
-
-  .also {
-    font-size: 0.9rem;
-    color: var(--ql-ink-caption);
-  }
-
-  .facts a {
-    color: var(--ql-rust);
-  }
-
-  @media (max-width: 375px) {
-    .hero {
-      padding-top: 1.75rem;
-    }
-
-    h1 {
-      font-size: 1.95rem;
-    }
-
-    .lede {
-      font-size: 1.02rem;
-    }
-  }
-</style>
