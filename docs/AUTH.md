@@ -45,8 +45,8 @@ Applications (Blazor Web, API, CLI, future products) integrate via OpenID Connec
 ### Phase 3 — CLI auth
 
 - [ ] **#A12** Implement OAuth 2.0 device authorization flow in `QikLog.Cli`
-- [ ] **#A13** `qiklog login` command — prints code + URL, polls for token, stores in OS keychain (DPAPI on Windows, Keychain on macOS, libsecret on Linux)
-- [ ] **#A14** `qiklog logout`, `qiklog whoami` commands
+- [ ] **#A13** `qlog login` command — prints code + URL, polls for token, stores in OS keychain (DPAPI on Windows, Keychain on macOS, libsecret on Linux)
+- [ ] **#A14** `qlog logout`, `qlog whoami` commands
 - [ ] **#A15** CLI auto-refreshes tokens before they expire
 
 ### Phase 4 — Production

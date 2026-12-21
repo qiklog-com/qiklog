@@ -1,7 +1,7 @@
 # QikLog.Serilog
 
 Serilog sink for [QikLog](https://www.qiklog.com). One line in `Program.cs` POSTs
-to the same ingest endpoint as `qiklog send` and the try-it-now curl.
+to the same ingest endpoint as `qlog send` and the try-it-now curl.
 
 ## Install
 

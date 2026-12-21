@@ -121,4 +121,4 @@ Returns `status` and `postgres` connectivity when a database is configured.
 - [Live tail](/docs/live-tail/): watch lines stream in the browser
 - [API keys](/docs/api-keys/): mint and send a Bearer key
 - [Serilog](/docs/serilog/): one-line .NET sink
-- [CLI](/docs/cli/): `qiklog send` from a terminal
+- [CLI](/docs/cli/): `qlog send` from a terminal

@@ -24,7 +24,7 @@ Goal: Add the core upgrades that make QikLog ready for .NET developers and AI ag
    - Local demo mode stays free.
 
 4. Local single-command mode
-   - `qiklog serve` in the CLI starts API + Blazor dashboard using SQLite (no Docker required).
+   - `qlog serve` in the CLI starts API + Blazor dashboard using SQLite (no Docker required).
    - Same /v1/logs endpoint.
    - README snippet with one-line install and one-line Serilog config pointing at localhost.
 

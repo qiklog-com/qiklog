@@ -19,7 +19,7 @@ Nothing here is wired into the build, the solution, CI, or deploys.
 
 | Pack | Phase | Notes |
 | --- | --- | --- |
-| CoreUpgrades | Next | `LogEntry.Properties` already exists (string dictionary). TraceId/SpanId is the useful new part. Do OpenTelemetry *ingest* separately; it is out of scope today. `qiklog serve` + SQLite would add a second persistence path, so it needs its own decision. |
+| CoreUpgrades | Next | `LogEntry.Properties` already exists (string dictionary). TraceId/SpanId is the useful new part. Do OpenTelemetry *ingest* separately; it is out of scope today. `qlog serve` + SQLite would add a second persistence path, so it needs its own decision. |
 | AgentTraceStore | Next | New tables + `/v1/runs` route group in `QikLog.Api`, not a separate service. Reuses tenants, API keys, LogHub. |
 | CostMeter | Next | `/v1/cost` in `QikLog.Api`. Smallest paid surface; first x402 consumer. |
 | QikLog.AgentToolkit | Next | New `src/QikLog.AgentToolkit` package. Publishing to NuGet needs Jamey's OK. |

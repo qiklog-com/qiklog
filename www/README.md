@@ -36,7 +36,7 @@ User-facing guides live in `src/content/docs/` as Markdown (Astro content collec
 | `ingest-api.md` | `POST /v1/logs` |
 | `live-tail.md` | Browser tail viewer |
 | `api-keys.md` | Auth and rate limits |
-| `cli.md` | `qiklog` commands |
+| `cli.md` | `qlog` commands |
 
 Add a doc: create a new `.md` with `title`, `description`, and `order` in frontmatter.
 

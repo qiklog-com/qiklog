@@ -40,7 +40,7 @@ If unsure: **default to a small doc update** (one paragraph + link) rather than 
    | `POST /v1/logs` | `ingest-api.md` |
    | `/tail/{source}` | `live-tail.md` |
    | Keys & auth | `api-keys.md` |
-   | `qiklog` CLI | `cli.md` |
+   | `qlog` CLI | `cli.md` |
 
 2. Frontmatter required: `title`, `description`, `order` (integer, sort order).
 

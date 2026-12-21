@@ -5,7 +5,7 @@ order: 8
 ---
 
 Ship logs from a .NET app with one line after the package reference. The sink
-POSTs to the same `POST /v1/logs` contract as `qiklog send` and the try-it-now curl.
+POSTs to the same `POST /v1/logs` contract as `qlog send` and the try-it-now curl.
 
 ## Install
 

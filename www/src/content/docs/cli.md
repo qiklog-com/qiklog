@@ -1,10 +1,10 @@
 ---
 title: CLI
-description: qiklog tail, send, watch, tail-file, and key management from the terminal.
+description: qlog tail, send, watch, tail-file, and key management from the terminal.
 order: 9
 ---
 
-The `qiklog` CLI ships and receives logs from your terminal — useful for scripts, CI, live tail, and tailing local files.
+The command is `qlog`. It ships and receives logs from your terminal — useful for scripts, CI, live tail, and tailing local files.
 
 ## Install
 
@@ -15,7 +15,7 @@ There is no public download yet. Until there is, send lines with [`curl`](/docs/
 Follows a [log link](/docs/) live in your terminal. No account or key: the link is the secret.
 
 ```bash
-qiklog tail https://qiklog.com/l/k7mq2x9d4fab
+qlog tail https://qiklog.com/l/k7mq2x9d4fab
 ```
 
 The full address, the `/raw` address, or just the 12-character id all work. It starts with the lines already on the link, then adds new ones as they land.
@@ -47,7 +47,7 @@ The mouse wheel scrolls. To select text with the mouse, hold `Option` (macOS) or
 Piped, it prints one line per log line and keeps following, so it works with `grep`:
 
 ```bash
-qiklog tail k7mq2x9d4fab | grep -i error
+qlog tail k7mq2x9d4fab | grep -i error
 ```
 
 `NO_COLOR` turns colours off.
@@ -62,7 +62,7 @@ qiklog tail k7mq2x9d4fab | grep -i error
 ## send — one log line
 
 ```bash
-qiklog send \
+qlog send \
   --source demo \
   --message "deploy finished" \
   --level info
@@ -71,7 +71,7 @@ qiklog send \
 With an API key:
 
 ```bash
-qiklog send \
+qlog send \
   -s demo -m "deploy finished" \
   --key "$QIKLOG_API_KEY"
 ```
@@ -80,7 +80,7 @@ Against the hosted API (invite beta):
 
 ```bash
 export QIKLOG_API_KEY='ql_…'   # from Manage or an invite
-qiklog send \
+qlog send \
   --api https://qiklog-api.up.railway.app \
   -s demo -m "hello from the CLI" -l info
 ```
@@ -94,7 +94,7 @@ Exit code `0` on **202 Accepted**; non-zero on failure with stderr details.
 Connects to the same SignalR hub as the browser (`/hubs/logs`), calls `Subscribe` for a source, and prints each `LogReceived` line to stdout:
 
 ```bash
-qiklog watch \
+qlog watch \
   --source demo \
   --api https://api.qiklog.com \
   --key "$QIKLOG_API_KEY"
@@ -111,7 +111,7 @@ Wrong or missing keys fail with a clear stderr message (exit code `1`), not a hu
 Follows a file like `tail -f` and POSTs each new line:
 
 ```bash
-qiklog tail-file ./app.log --source mybox
+qlog tail-file ./app.log --source mybox
 ```
 
 Press `Ctrl+C` to stop. Useful for dev boxes and quick demos without changing application code.
@@ -121,13 +121,13 @@ Press `Ctrl+C` to stop. Useful for dev boxes and quick demos without changing ap
 **Smoke test after deploy**
 
 ```bash
-qiklog send -s production -m "release v1.2.3 live" -l info --api https://api.qiklog.com --key "$QIKLOG_API_KEY"
+qlog send -s production -m "release v1.2.3 live" -l info --api https://api.qiklog.com --key "$QIKLOG_API_KEY"
 ```
 
 **Watch live (CLI or browser)**
 
 ```bash
-qiklog watch -s production --api https://api.qiklog.com --key "$QIKLOG_API_KEY"
+qlog watch -s production --api https://api.qiklog.com --key "$QIKLOG_API_KEY"
 ```
 
 Or open `/tail/production` on the web app while shipping logs.

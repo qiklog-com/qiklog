@@ -49,7 +49,7 @@ Priority loop: arrive, hooked, kept, spread.
 4. Shareable tail links. "Look at this" is one TTL'd URL. Team
    virality.
 
-Seasoning (later): curl-only ingest path, qiklog init project
+Seasoning (later): curl-only ingest path, qlog init project
 detection, Docker log driver / compose snippet, GitHub Action for
 live CI tails, keyboard-first log screen (slash to filter), one
 command full export as the anti-lock-in closer.
@@ -124,7 +124,7 @@ usage moment:
    instead?" BLOCKED on the CLI watch/receive command (see TODO,
    not built yet -- send only right now). This path can't honestly
    exist until that ships.
-3. `qiklog init` / an installable AI skill that wires logging into
+3. `qlog init` / an installable AI skill that wires logging into
    an app automatically -- the deep-integration bet (echoes the
    Serilog/NuGet sink idea). Real engineering, correctly held, not
    a tonight thing.
