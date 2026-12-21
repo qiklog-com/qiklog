@@ -4,10 +4,12 @@ Work one slice at a time. Check a box only when tests pass and the slice is merg
 
 Priority: P1 blocks the next milestone, P2 belongs in the slice but can slip, P3 is nice to have.
 
+This file is the list across slices. When a slice starts, its spec is written with Spec Kit (`/speckit-specify`, then `/speckit-plan` and `/speckit-tasks`), and its detailed tasks live in `specs/NNN-name/tasks.md`. Keep only the slice-level items here, and check them off when the slice's tasks are done.
+
 ## Setup (before slice 1)
 
 - [x] P1 Jamey decides the Azure order, retention and launch date (2026-12-12)
-- [ ] P2 Jamey answers the two open questions left in SPEC.md
+- [ ] P2 Jamey answers the two open questions left in SPEC.md: the open source answer, and how many kept links Free gets
 - [x] P1 Merge the plan PR (Jamey)
 - [x] P1 Merge PR 47 (embed tail scrolling), then deploy the web service to Railway by hand (ask)
 - [x] P1 Look at /embed/tail/demo and the log link embed in a browser. PR 47 was only tested in code, and both share its style change
@@ -17,6 +19,7 @@ Priority: P1 blocks the next milestone, P2 belongs in the slice but can slip, P3
 - [x] P2 Merge PR 32 (parked agent-family specs, docs only)
 - [x] P2 Merge PRs 27, 28 and 31. Close PR 33 (dark stage look), kept under the tag archive/stage-polish
 - [x] P2 Point CLAUDE.md at SPEC.md and this file, with Azure after launch
+- [x] P2 Install GitHub Spec Kit with a constitution gathered from the existing rules (PR 73)
 
 ## Slice 1: first dollar
 
@@ -33,7 +36,7 @@ Garfield and Bill prepare, Jamey flips the switches.
 
 ## Slice 2: keep this link
 
-- [ ] P1 Spec in docs/specs/keep-link.md, reviewed by Jamey before any code
+- [ ] P1 Spec with `/speckit-specify` (specs/NNN-keep-link), reviewed by Jamey before any code
 - [ ] P1 ADR: how a line with no API key belongs to a tenant
 - [ ] P1 Migration for link ownership, additive only
 - [ ] P1 Claim endpoint: signed in, link still live, first claim wins
@@ -69,8 +72,9 @@ Garfield and Bill prepare, Jamey flips the switches.
 - [ ] P1 Serilog sink does not retry 401, 402 or 403, and says why once in SelfLog
 - [ ] P1 Fix: the Serilog sink with an API key drops the exception. Send its type and message, as the log link senders do. Needs a new package version (ask)
 - [ ] P1 Count dropped lines and report the number when sending recovers
-- [ ] P1 QikLog.Extensions.Logging: an ILoggerProvider with the same sending core. A first version sends to a log link only, one line per request and no retries (docs/specs/browser-trace.md). Keys, batches and retries are left
-- [ ] P1 Both packages accept a log link alone, with no key. Both are built with browser tracing (docs/specs/browser-trace.md)
+- [x] P1 QikLog.Extensions.Logging first version: sends to a log link, one line per request, no retries (PR 52)
+- [ ] P1 QikLog.Extensions.Logging gets API keys, batches and retries, on the same sending core as the Serilog sink
+- [x] P1 Both packages accept a log link alone, with no key, and carry browser tracing (PR 51, PR 52)
 - [ ] P1 Verify the sink against the live API (issue 23)
 - [ ] P2 Flush on shutdown with a time limit
 - [ ] P2 Docs page for each package with a copy and paste example
@@ -154,8 +158,8 @@ Start only when a paying user asks, or the launch numbers say history is why peo
 ## Slice 9: reach
 
 - [ ] P1 Tiny JavaScript client on npm that takes just the link (ask). The client is built in packages/browser and served from qiklog.com. Publishing is what is left
-- [ ] P1 Trace one request from browser to server to database (docs/specs/browser-trace.md). Asked for by Jamey 2026-12-12, built ahead of order
-- [ ] P2 Web component that shows a log link on any site, with React, Vue and Angular wrappers (docs/specs/embed-component.md). Asked for by Jamey 2026-12-12, built ahead of order
+- [x] P1 Trace one request from browser to server to database (docs/specs/browser-trace.md, PR 51)
+- [x] P2 Web component that shows a log link on any site, with React, Vue and Angular wrappers (docs/specs/embed-component.md, PR 50). Request cards in it since PR 69
 - [x] P2 Deploy the API to Railway so the component gets pushed lines. Until then it re-reads every 5 seconds (ask)
 - [ ] P2 Publish @qiklog/embed and its wrappers to npm, which also puts them on jsDelivr and unpkg (ask)
 - [ ] P2 Let the component show a kept link through the read-only view below, so an embed can outlive 24 hours and its address cannot be used to send
@@ -190,9 +194,9 @@ What limits it today, checked in the code:
 
 ### Start here
 
-- [ ] P1 Spec with a mockup (docs/specs/terminal-tail.md), reviewed by Jamey before any code
-- [ ] P1 One-line rows. Long and multi-line messages fold to their first line, with "+14 lines". Click or Enter opens them
-- [ ] P1 Group by request. Lines with the same CorrelationId fold under one row, with method, path, status and time when the browser script sent them. A row with an error in it starts open
+- [x] P1 Mockup reviewed by Jamey before code (the request cards mock, Dec 14). Write a Spec Kit spec before the next item here
+- [x] P1 One-line rows. Long and multi-line messages fold to their first line, with "14 more lines", and errors start open (PR 66)
+- [x] P1 Group by request: request cards in the web tail, the playground, the embed and the terminal (PRs 66, 68, 69, 70)
 - [ ] P2 Keyboard: j and k to move, Enter to open, Esc to close, / to filter, e for the next error, G to follow live, ? for help
 
 ### Stack traces
@@ -234,13 +238,14 @@ What limits it today, checked in the code:
 
 - [x] P1 Follow a link with no key: shipped as `qiklog tail <link>` (Dec 14)
 - [x] P2 The same folding, colors and keys in the terminal: `qiklog tail` has request cards, a detail window, mouse, filter, plain text when piped and NO_COLOR. Plain ANSI, no new package
-- [ ] P2 `qiklog watch --errors` and `--request <id>`
+- [x] P2 `qiklog tail --request <id>` (PR 70)
+- [ ] P2 `qiklog tail --errors`: only requests and lines with an error
 - [ ] P2 `qiklog run -- dotnet run` sends an app's output to a new link, with no code change
 
 ### With an AI agent
 
 - [ ] P2 `raw?view=errors`: each error with its stack trace, the SQL before it and its request, in plain text sized for an agent
-- [ ] P2 "Copy for AI" on a whole request. Widens the slice 9 item, which covers one error line
+- [ ] P2 "Copy for AI" on a whole request. Do it together with the slice 9 item for one error line
 - [ ] P3 MCP server, so Claude Code can read a link and wait for the next error
 
 Order: first the spec, one-line rows, grouping by request and the SQL view. They use data QikLog already has, so they need no package release. Stack traces come second because the packages must send them first.
